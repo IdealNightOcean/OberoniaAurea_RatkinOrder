@@ -1,4 +1,5 @@
 ﻿using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using UnityEngine;
@@ -7,9 +8,9 @@ using static OberoniaAurea.RatkinOrder.Branch;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_SquadSummary : UIDataDrawerBase<UIData_BranchSummary>
+public class DataCacheDrawer_SquadSummary : DataCacheDrawerBase<DataCache_BranchSummary>
 {
-    public UIDataDrawer_SquadSummary()
+    public DataCacheDrawer_SquadSummary()
     {
         DrawSize = new(392f, 90f);
         OutlineThickness = 2;

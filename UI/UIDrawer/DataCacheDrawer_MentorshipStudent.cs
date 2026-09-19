@@ -1,4 +1,5 @@
 ﻿using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea_Frame.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using RimWorld;
@@ -7,9 +8,9 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_MentorshipStudent : UIDataDrawerBase<UIData_MentorshipStudent>
+public class DataCacheDrawer_MentorshipStudent : DataCacheDrawerBase<DataCache_MentorshipStudent>
 {
-    public UIDataDrawer_MentorshipStudent()
+    public DataCacheDrawer_MentorshipStudent()
     {
         DrawSize = new(328f, 114f);
         OutlineThickness = 2;

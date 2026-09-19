@@ -1,10 +1,11 @@
 ﻿using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
 using Verse;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-public class UIData_BranchSummary : UIDataBase
+public class DataCache_BranchSummary : DataCacheBase
 {
     public Branch Branch { get; protected set; }
     public Map Map { get; protected set; }
@@ -22,7 +23,7 @@ public class UIData_BranchSummary : UIDataBase
     public bool IsInAffectedRange => AffectedRange >= 0f && AffectedRange >= Distance;
     public int AllCrewCount => Squad?.AllCrewCountInt ?? 0;
 
-    public UIData_BranchSummary(Branch branch, Map map)
+    public DataCache_BranchSummary(Branch branch, Map map)
     {
         this.Branch = branch;
         this.Map = map;
@@ -37,10 +38,10 @@ public class UIData_BranchSummary : UIDataBase
         MarkDirty();
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
         if (this.Branch is null || this.Map is null)
-            return UIDataState.Empty;
+            return DataCacheState.Empty;
 
         BaseSiteName = BranchUtility.GetBranchSiteName(this.Branch);
 
@@ -49,7 +50,7 @@ public class UIData_BranchSummary : UIDataBase
         MemberCeiling = (int)this.Squad.MemberCeiling;
         CommanderCeiling = (int)this.Squad.CommanderCeiling;
 
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 
 }

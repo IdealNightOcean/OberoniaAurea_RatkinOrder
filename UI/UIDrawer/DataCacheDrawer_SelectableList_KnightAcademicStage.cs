@@ -1,26 +1,28 @@
-﻿using System.Collections.Generic;
+﻿using OberoniaAurea.RatkinOrder.DataCache;
+using OberoniaAurea_Frame.UI;
+using System.Collections.Generic;
 using UnityEngine;
 using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_SelectableList_KnightAcademicStage : UIDataDrawer_SelectableList<UIData_KnightAcademicStage, UIDataDrawer_KnightAcademicProgressBar_Stage>
+public class DataCacheDrawer_SelectableList_KnightAcademicStage : DataCacheDrawer_SelectableList<DataCache_KnightAcademicStage, DataCacheDrawer_KnightAcademicProgressBar_Stage>
 {
-    private UIData_KnightAcademic ParentAcademicData { get; set; }
+    private DataCache_KnightAcademic ParentAcademicData { get; set; }
 
-    public UIDataDrawer_SelectableList_KnightAcademicStage(UIDataDrawer_KnightAcademicProgressBar_Stage drawer, IList<UIData_KnightAcademicStage> drawDatas, UIData_KnightAcademic parentAcademicData) : base(drawer, drawDatas)
+    public DataCacheDrawer_SelectableList_KnightAcademicStage(DataCacheDrawer_KnightAcademicProgressBar_Stage drawer, IList<DataCache_KnightAcademicStage> drawDatas, DataCache_KnightAcademic parentAcademicData) : base(drawer, drawDatas)
     {
         ParentAcademicData = parentAcademicData;
         Drawer?.SetParentKnightAcademic(ParentAcademicData);
     }
 
-    public override void SetDrawer(UIDataDrawer_KnightAcademicProgressBar_Stage drawer)
+    public override void SetDrawer(DataCacheDrawer_KnightAcademicProgressBar_Stage drawer)
     {
         base.SetDrawer(drawer);
         Drawer?.SetParentKnightAcademic(ParentAcademicData);
     }
 
-    public void SetParentAcademicData(UIData_KnightAcademic parentAcademicData)
+    public void SetParentAcademicData(DataCache_KnightAcademic parentAcademicData)
     {
         ParentAcademicData = parentAcademicData;
         Drawer?.SetParentKnightAcademic(ParentAcademicData);

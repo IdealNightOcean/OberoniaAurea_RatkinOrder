@@ -1,12 +1,12 @@
 using NightOcean;
 using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using UnityEngine;
 using Verse;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-
-public class UIData_KnightAcademic : UIDataBase
+public class DataCache_KnightAcademic : DataCacheBase
 {
     public ResidentKnight Knight { get; private set; }
     public KnightAcademicDef Academic { get; private set; }
@@ -60,7 +60,7 @@ public class UIData_KnightAcademic : UIDataBase
 
     public LazyMutable<string> UpgradePointsCostExplanation { get; }
 
-    public UIData_KnightAcademic(ResidentKnight knight, KnightAcademicDef academic)
+    public DataCache_KnightAcademic(ResidentKnight knight, KnightAcademicDef academic)
     {
         Knight = knight;
         Academic = academic;
@@ -69,10 +69,10 @@ public class UIData_KnightAcademic : UIDataBase
         UpgradePointsCostExplanation = new(refreshFunc: RefreshUpgradePointsCostExplanation);
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
         if (Knight is null || Academic is null)
-            return UIDataState.Empty;
+            return DataCacheState.Empty;
 
         Color = this.Knight.Branch?.HonorDef?.color ?? Academic.chivalry?.color ?? Color.white;
         StageLevel = this.Knight.AcademicHandler.GetAcademicLevel(Academic);
@@ -85,7 +85,7 @@ public class UIData_KnightAcademic : UIDataBase
         upgradePointsCost = null;
         UpgradePointsCostExplanation.MarkDirty();
 
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 
 

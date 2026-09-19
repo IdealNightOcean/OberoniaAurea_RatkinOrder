@@ -1,4 +1,5 @@
 ﻿using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using UnityEngine;
@@ -6,12 +7,11 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_KnightAcademic : UIDataDrawerBase<UIData_KnightAcademic>
+public class DataCacheDrawer_KnightAcademic : DataCacheDrawerBase<DataCache_KnightAcademic>
 {
-
     private Vector2 scrollPosition_LevelStar;
 
-    public UIDataDrawer_KnightAcademic()
+    public DataCacheDrawer_KnightAcademic()
     {
         DrawSize = new(260f, 94f);
         OutlineThickness = 2;

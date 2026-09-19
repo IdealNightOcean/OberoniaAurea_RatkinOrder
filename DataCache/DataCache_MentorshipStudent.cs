@@ -1,10 +1,11 @@
 ﻿using NightOcean;
 using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using System.Collections.Generic;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-public class UIData_MentorshipStudent : UIDataBase
+public class DataCache_MentorshipStudent : DataCacheBase
 {
     public ResidentKnight Teacher { get; private set; }
     public ResidentPawn Student { get; private set; }
@@ -19,9 +20,9 @@ public class UIData_MentorshipStudent : UIDataBase
     public List<(KnightAcademicDef def, int targetLevel)> TaughtableAcademics { get; } = [];
     public int TaughtableAcademicsCount => TaughtableAcademics.Count;
 
-    public static UIData_MentorshipStudent EmptyData => new(teacher: null, student: null);
+    public static DataCache_MentorshipStudent EmptyData => new(teacher: null, student: null);
 
-    public UIData_MentorshipStudent(ResidentKnight teacher, ResidentPawn student)
+    public DataCache_MentorshipStudent(ResidentKnight teacher, ResidentPawn student)
     {
         this.Teacher = teacher;
         this.Student = student;
@@ -29,10 +30,10 @@ public class UIData_MentorshipStudent : UIDataBase
         DailyTutoringSuccessChanceExplanation = new(refreshFunc: RefreshDailyTutoringSuccessChanceExplanation);
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
         if (Student is null || Teacher is null)
-            return UIDataState.Empty;
+            return DataCacheState.Empty;
 
         TaughtableAcademics.Clear();
         TaughtableAcademics.AddRange(AcademicUtility.GetHigherAcademicsThanB(Teacher, Student));
@@ -40,7 +41,7 @@ public class UIData_MentorshipStudent : UIDataBase
         DailyTutoringSuccessChanceExplanation.MarkDirty();
         RelationBetweenEach = (Student.Pawn.relations.OpinionOf(Teacher.Pawn), Teacher.Pawn.relations.OpinionOf(Student.Pawn));
 
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 
     private string RefreshDailyTutoringSuccessChanceExplanation()

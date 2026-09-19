@@ -1,23 +1,23 @@
 using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using UnityEngine;
 using Verse;
-
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_KnightAcademicProgress : UIDataDrawerBase<UIData_KnightAcademicWithStage>
+public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCache_KnightAcademicWithStage>
 {
     private int SelectedStageIndex => AcademicStagesListDrawer.SelectedIndex;
-    private UIData_KnightAcademicStage SelectedStage => AcademicStagesListDrawer.SelectedItem;
+    private DataCache_KnightAcademicStage SelectedStage => AcademicStagesListDrawer.SelectedItem;
 
-    private UIDataDrawer_KnightAcademicProgressBar_Stage StageDrawer { get; }
-    private UIDataDrawer_SelectableList_KnightAcademicStage AcademicStagesListDrawer { get; }
+    private DataCacheDrawer_KnightAcademicProgressBar_Stage StageDrawer { get; }
+    private DataCacheDrawer_SelectableList_KnightAcademicStage AcademicStagesListDrawer { get; }
 
 
     private bool AcademicStageDrawerDatasInited { get; set; }
 
-    public UIDataDrawer_KnightAcademicProgress()
+    public DataCacheDrawer_KnightAcademicProgress()
     {
         DrawSize = new Vector2(1384f, 736f);
         OutlineThickness = 2;
@@ -32,7 +32,7 @@ public class UIDataDrawer_KnightAcademicProgress : UIDataDrawerBase<UIData_Knigh
         };
     }
 
-    public override void SetDrawData(UIData_KnightAcademicWithStage drawData)
+    public override void SetDrawData(DataCache_KnightAcademicWithStage drawData)
     {
         base.SetDrawData(drawData);
         AcademicStagesListDrawer.ResetSelection();
@@ -42,7 +42,7 @@ public class UIDataDrawer_KnightAcademicProgress : UIDataDrawerBase<UIData_Knigh
     private void InitAcademicStageDrawerDatas(Rect drawRect)
     {
         if (DrawData is null)
-            SetDrawData(UIData_KnightAcademicWithStage.EmptyData);
+            SetDrawData(DataCache_KnightAcademicWithStage.EmptyData);
 
         DrawData.Refresh();
         AcademicStagesListDrawer.SetDrawDatas(DrawData.StagesDatas);
@@ -93,7 +93,7 @@ public class UIDataDrawer_KnightAcademicProgress : UIDataDrawerBase<UIData_Knigh
     private void DrawBottom(Rect inRect)
     {
         Rect validRect = inRect.CenterSegment(0.85f);
-        UIData_KnightAcademicStage selectedStage = SelectedStage;
+        DataCache_KnightAcademicStage selectedStage = SelectedStage;
         bool isStageValid = selectedStage is not null && selectedStage.IsDataValid;
 
         Rect descRect = validRect.LeftHalf();

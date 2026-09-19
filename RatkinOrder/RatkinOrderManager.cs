@@ -16,7 +16,7 @@ public class RatkinOrderManager : IExposable
 
     public RatkinOrderManager()
     {
-        OberoniaAurea_Frame.Utility.OAFrame_MiscUtility.ValidateSingleton(Instance, nameof(AroundKnightGroupsManager));
+        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(AroundKnightGroupsManager));
         Instance = this;
     }
     public static void ClearStaticCache() => Instance = null;

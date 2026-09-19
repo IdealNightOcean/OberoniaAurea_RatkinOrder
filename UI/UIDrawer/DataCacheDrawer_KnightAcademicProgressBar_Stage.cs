@@ -1,4 +1,5 @@
 using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using UnityEngine;
@@ -6,26 +7,26 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_KnightAcademicProgressBar_Stage : UIDataDrawerBase<UIData_KnightAcademicStage>
+public class DataCacheDrawer_KnightAcademicProgressBar_Stage : DataCacheDrawerBase<DataCache_KnightAcademicStage>
 {
     public bool Selected { get; protected set; }
 
-    public UIData_KnightAcademic ParentKnightAcademic { get; protected set; }
+    public DataCache_KnightAcademic ParentKnightAcademic { get; protected set; }
     protected Color AcademicColor { get; set; } = Color.white;
 
-    public UIDataDrawer_KnightAcademicProgressBar_Stage()
+    public DataCacheDrawer_KnightAcademicProgressBar_Stage()
     {
         DrawSize = new Vector2(342f, 240f);
         OutlineThickness = 0;
     }
 
-    public void SetDrawData(UIData_KnightAcademicStage drawData, bool isSelected)
+    public void SetDrawData(DataCache_KnightAcademicStage drawData, bool isSelected)
     {
         SetDrawData(drawData);
         Selected = isSelected;
     }
 
-    public void SetParentKnightAcademic(UIData_KnightAcademic parentKnightAcademic)
+    public void SetParentKnightAcademic(DataCache_KnightAcademic parentKnightAcademic)
     {
         ParentKnightAcademic = parentKnightAcademic;
         AcademicColor = ParentKnightAcademic?.Color ?? Color.white;

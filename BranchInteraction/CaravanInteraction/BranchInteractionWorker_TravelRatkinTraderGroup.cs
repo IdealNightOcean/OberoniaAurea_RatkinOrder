@@ -52,7 +52,7 @@ public class BranchInteractionWorker_TravelRatkinTraderGroup(BranchInteractionDe
             forced = true
         };
 
-        OberoniaAurea_Frame.Utility.OAFrame_MiscUtility.AddNewQueuedIncident(incidentDef, delayTicks: 3 * 60000, incidentParms);
+        OberoniaAurea_Frame.Utility.OAFrame_IncidentUtility.AddNewQueuedIncident(incidentDef, delayTicks: 3 * 60000, incidentParms);
         Find.WindowStack.Add(OARO_UIUtility.DefaultConfirmDiaNodeTreeWithRatkinOrderInfo
             (
                 text: "OARO_BranchInteraction_TravelRatkinTraderGroup".Translate(

@@ -1,4 +1,5 @@
 ﻿using NightOcean;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
@@ -549,7 +550,7 @@ public class Window_BranchDemand : OrderWindowBase
 
         public Branch Branch { get; }
         private Map Map { get; }
-        public UIData_BranchSummary SummaryUICache { get; }
+        public DataCache_BranchSummary SummaryUICache { get; }
 
         private Vector2 scrollPosition_Medals;
         private Vector2 scrollPosition_Tags;

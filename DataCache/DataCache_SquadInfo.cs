@@ -1,13 +1,14 @@
 using NightOcean;
 using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using RimWorld;
 using UnityEngine;
 using Verse;
 using static OberoniaAurea.RatkinOrder.Branch;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-public class UIData_SquadInfo : UIData_BranchSummary
+public class DataCache_SquadInfo : DataCache_BranchSummary
 {
     public float FriendlyProcess { get; protected set; }
     public string FriendlyExpireDateStr { get; protected set; } = string.Empty;
@@ -16,15 +17,15 @@ public class UIData_SquadInfo : UIData_BranchSummary
 
     public LazyMutable<string> MemberRecoveryRateExplanation { get; }
 
-    public UIData_SquadInfo(Branch branch, Map map) : base(branch, map)
+    public DataCache_SquadInfo(Branch branch, Map map) : base(branch, map)
     {
         MemberRecoveryRateExplanation = new(refreshFunc: RefreshMemberRecoveryRateExplanation);
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
-        UIDataState dataState = base.RefreshInner();
-        if (dataState != UIDataState.Ready)
+        DataCacheState dataState = base.RefreshInner();
+        if (dataState != DataCacheState.Ready)
             return dataState;
 
         if (this.Branch.IsBranchOfType(BranchType.Friendly))
@@ -36,7 +37,7 @@ public class UIData_SquadInfo : UIData_BranchSummary
         MemberRecoveryRate = this.Branch.GetStatValue(BranchStatDefOf.OARO_SquadMemberRecoveryRate, immediateUpdate: true);
         MemberRecoveryRateExplanation.MarkDirty();
 
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 
     private string RefreshMemberRecoveryRateExplanation()

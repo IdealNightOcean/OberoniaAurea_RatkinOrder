@@ -1,13 +1,14 @@
 using NightOcean;
 using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
 using System.Text;
 using UnityEngine;
 using Verse;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-public class UIData_BranchInfo : UIData_BranchSummary
+public class DataCache_BranchInfo : DataCache_BranchSummary
 {
     public int PopulationCeiling { get; protected set; }
     public int BuildingCeiling { get; protected set; }
@@ -30,15 +31,15 @@ public class UIData_BranchInfo : UIData_BranchSummary
 
     public LazyMutable<string> DailyPopulationGrowthExplanation { get; }
 
-    public UIData_BranchInfo(Branch branch, Map map) : base(branch, map)
+    public DataCache_BranchInfo(Branch branch, Map map) : base(branch, map)
     {
         DailyPopulationGrowthExplanation = new(refreshFunc: GetDailyPopulationGrowthExplanation);
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
-        UIDataState dataState = base.RefreshInner();
-        if (dataState != UIDataState.Ready)
+        DataCacheState dataState = base.RefreshInner();
+        if (dataState != DataCacheState.Ready)
             return dataState;
 
         PopulationCeiling = (int)this.Branch.GetStatValue(BranchStatDefOf.OARO_NaturalPopulationCeiling, immediateUpdate: true);
@@ -47,7 +48,7 @@ public class UIData_BranchInfo : UIData_BranchSummary
 
         DailyPopulationGrowthExplanation.MarkDirty();
 
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 
     private string GetDailyPopulationGrowthExplanation()

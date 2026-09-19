@@ -1,4 +1,5 @@
-﻿using OberoniaAurea.RatkinOrder.DataLibrary;
+﻿using OberoniaAurea.RatkinOrder.DataCache;
+using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea_Frame.UI;
 using RimWorld;
@@ -18,7 +19,7 @@ public class Window_BranchList : OrderWindowBase
     private Map Map { get; }
     private bool ConstructTab { get; set; }
     private List<TabRecord> Tabs { get; } = new(2);
-    private List<UIData_BranchSummary> BranchSummaryUICaches { get; }
+    private List<DataCache_BranchSummary> BranchSummaryUICaches { get; }
 
     public Window_BranchList(RatkinOrder ratkinOrder, Map map, bool initWithConstructTab)
     {
@@ -29,7 +30,7 @@ public class Window_BranchList : OrderWindowBase
         BranchSummaryUICaches = new(RatkinOrder.BranchManager.AllBranchesCount);
         foreach (Branch branch in RatkinOrder.BranchManager.AllBranches)
         {
-            BranchSummaryUICaches.Add(new UIData_BranchSummary(branch, Map));
+            BranchSummaryUICaches.Add(new DataCache_BranchSummary(branch, Map));
         }
     }
 
@@ -77,7 +78,7 @@ public class Window_BranchList : OrderWindowBase
         listViewRect.height = BranchSummaryUICaches.Count * entryHeight + 10f;
 
         Widgets.BeginScrollView(listOutRect, ref scrollPosition_Branch, listViewRect);
-        foreach (UIData_BranchSummary squadSummary in BranchSummaryUICaches)
+        foreach (DataCache_BranchSummary squadSummary in BranchSummaryUICaches)
         {
             Rect entryRect = new(entryX, entryY, entryWidth, entryHeight);
             entryY += entryHeight;
@@ -88,7 +89,7 @@ public class Window_BranchList : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DarwBranchEntry(Rect inRect, UIData_BranchSummary branchSummary)
+    private void DarwBranchEntry(Rect inRect, DataCache_BranchSummary branchSummary)
     {
         GUI.DrawTexture(inRect, entryBackground);
         Rect innerRect = inRect.ContractedBy(2f);
@@ -170,7 +171,7 @@ public class Window_BranchList : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawBranchInfo(Rect inRect, UIData_BranchSummary branchSummary)
+    private void DrawBranchInfo(Rect inRect, DataCache_BranchSummary branchSummary)
     {
         Branch branch = branchSummary.Branch;
         float thirdWidth = inRect.width / 3f;
@@ -192,7 +193,7 @@ public class Window_BranchList : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawBranchConstruct(Rect inRect, UIData_BranchSummary branchSummary)
+    private void DrawBranchConstruct(Rect inRect, DataCache_BranchSummary branchSummary)
     {
         Branch branch = branchSummary.Branch;
         BranchStoresReserveHandler.ReserveRecord primaryReserve = branch.StoresReserveHandler.PrimaryReserve;

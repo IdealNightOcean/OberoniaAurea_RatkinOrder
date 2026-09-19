@@ -1,4 +1,5 @@
 using NightOcean;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
@@ -35,7 +36,7 @@ public class Window_Branch : OrderWindowBase
     private Branch Branch { get; }
     private BranchFacilityHandler FacilityHandler { get; }
     private BranchBuildingHandler BuildingHandler { get; }
-    private UIData_BranchInfo CachedBranchInfo { get; set; }
+    private DataCache_BranchInfo CachedBranchInfo { get; set; }
     private Caravan Caravan { get; }
     private Map Map { get; }
 
@@ -45,7 +46,7 @@ public class Window_Branch : OrderWindowBase
     private int AllFacilityDefCount { get; }
 
 
-    public UIDataDrawer_SquadSummary SquadSummaryDrawer { get; } = new();
+    public DataCacheDrawer_SquadSummary SquadSummaryDrawer { get; } = new();
 
     /*
         建设部分缓存

@@ -1,7 +1,9 @@
 ﻿using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -32,17 +34,18 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
     /*
      * 新字段
      */
-    private readonly List<UIData_KnightAcademic> availableAcademics = [];
-    private readonly List<UIData_KnightVirtue> availableVirtues = [];
+    private readonly List<DataCache_KnightAcademic> availableAcademics = [];
+    private readonly List<DataCache_KnightVirtue> availableVirtues = [];
 
-    private readonly UIDataDrawer_SelectableList<UIData_KnightAcademic, UIDataDrawer_KnightAcademic> academicListDrawer;
-    private readonly UIDataDrawer_KnightAcademicProgress AcademicProgressDrawer;
-    private readonly UIDataDrawer_SelectableList<UIData_KnightVirtue, UIDataDrawer_KnightVirtueProgressBar> virtueProgressListDrawer;
-    private readonly List<UIData_MentorshipStudent> students = [];
-    private readonly UIDataDrawer_SelectableList<UIData_MentorshipStudent, UIDataDrawer_MentorshipStudent> studentsDrawer;
+    private readonly DataCacheDrawer_SelectableList<DataCache_KnightAcademic, DataCacheDrawer_KnightAcademic> academicListDrawer;
+    private readonly DataCacheDrawer_KnightAcademicProgress AcademicProgressDrawer;
+    private readonly DataCacheDrawer_SelectableList<DataCache_KnightVirtue, DataCacheDrawer_KnightVirtueProgressBar> virtueProgressListDrawer;
+    private readonly DataCacheDrawer_SelectableList<DataCache_KnightVirtue, DataCacheDrawer_KnightVirtue> virtueListDrawer;
+    private readonly List<DataCache_MentorshipStudent> students = [];
+    private readonly DataCacheDrawer_SelectableList<DataCache_MentorshipStudent, DataCacheDrawer_MentorshipStudent> studentsDrawer;
 
     private readonly UIDrawer_KnightVirtueTable virtueTableDrawer;
-    private UIData_KnightAcademicWithStage selAcademicData;
+    private DataCache_KnightAcademicWithStage selAcademicData;
 
     private TabType CurTab { get; set; } = TabType.PawnInfo;
     private List<TabRecord> Tabs { get; } = new(3);
@@ -60,18 +63,18 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
         foreach (KnightAcademicDef academicDef in AcademicUtility.GetAllActivateAcademicsBySelf(Knight))
         {
             academicHash.Add(academicDef);
-            availableAcademics.Add(new UIData_KnightAcademic(this.Knight, academicDef));
+            availableAcademics.Add(new DataCache_KnightAcademic(this.Knight, academicDef));
         }
 
         foreach (KnightAcademicDef academicDef in AcademicHandler.Academics.Keys)
         {
             if (academicHash.Add(academicDef))
             {
-                availableAcademics.Add(new UIData_KnightAcademic(this.Knight, academicDef));
+                availableAcademics.Add(new DataCache_KnightAcademic(this.Knight, academicDef));
             }
         }
 
-        UIDataDrawer_KnightAcademic academicEntryDrawer = new();
+        DataCacheDrawer_KnightAcademic academicEntryDrawer = new();
         academicEntryDrawer.SetDrawSize(new(260f, 94f));
         academicListDrawer = new(academicEntryDrawer, availableAcademics)
         {
@@ -85,9 +88,9 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
         availableVirtues.Capacity = record.VirtueHandler.Virtues.Count;
         foreach (KnightVirtue virtue in record.VirtueHandler.Virtues)
         {
-            availableVirtues.Add(new UIData_KnightVirtue(this.Knight, virtue));
+            availableVirtues.Add(new DataCache_KnightVirtue(this.Knight, virtue));
         }
-        virtueProgressListDrawer = new(new UIDataDrawer_KnightVirtueProgressBar(), availableVirtues)
+        virtueProgressListDrawer = new(new DataCacheDrawer_KnightVirtueProgressBar(), availableVirtues)
         {
             RowLimit = 4,
             ColumnLimit = 1,
@@ -95,19 +98,26 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             ItemInterval = new(0f, 48f),
             LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
         };
+        virtueListDrawer = new(new DataCacheDrawer_KnightVirtue(), availableVirtues)
+        {
+            RowLimit = 3,
+            ColumnLimit = 1,
+            HorizontalScroll = false,
+            LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
+        };
 
         if (MentorshipManager.Instance.TryGetStudentsOfTeacher(Knight, out HashSet<ResidentPawn> studentsOfKnight))
         {
             foreach (ResidentPawn student in studentsOfKnight)
             {
-                students.Add(new UIData_MentorshipStudent(this.Knight, student));
+                students.Add(new DataCache_MentorshipStudent(this.Knight, student));
             }
         }
         while (students.Count < 2)
         {
-            students.Add(UIData_MentorshipStudent.EmptyData);
+            students.Add(DataCache_MentorshipStudent.EmptyData);
         }
-        studentsDrawer = new(new UIDataDrawer_MentorshipStudent(), students)
+        studentsDrawer = new(new DataCacheDrawer_MentorshipStudent(), students)
         {
             RowLimit = 2,
             ColumnLimit = 1,
@@ -368,24 +378,29 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
 
     private void DrawVirtueInfo(Rect inRect)
     {
+        Rect listRect = inRect.LeftPart(0.35f);
+        listRect = listRect.CenterSegmentOnY(0.75f);
+        virtueListDrawer.SetDrawSize(listRect.size);
+        virtueListDrawer.Draw(listRect.position);
+
         Rect tableRect = inRect.RightPart(0.65f);
         tableRect = tableRect.CenterSegmentOnY(0.75f);
         virtueTableDrawer.SetDrawSize(tableRect.size);
         virtueTableDrawer.Draw(tableRect.position);
     }
 
-    private void SwitchAcademic(int index, bool selectedIndexChanged)
+    private void SwitchAcademic(int oldSelectedIndex, int newSelectedIndex)
     {
-        if (!selectedIndexChanged)
+        if (oldSelectedIndex == newSelectedIndex)
             return;
 
-        if (index == -1)
+        if (newSelectedIndex == -1)
         {
             ClearSelection();
         }
         else
         {
-            UIData_KnightAcademic selAcademicBaseData = academicListDrawer.SelectedItem;
+            DataCache_KnightAcademic selAcademicBaseData = academicListDrawer.SelectedItem;
             selAcademicBaseData?.Refresh();
             if (selAcademicBaseData is null || !selAcademicBaseData.IsDataValid)
             {
@@ -402,7 +417,7 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
 
     private void ClearSelection()
     {
-        selAcademicData = UIData_KnightAcademicWithStage.EmptyData;
+        selAcademicData = DataCache_KnightAcademicWithStage.EmptyData;
         virtueProgressListDrawer.SetDrawDatas([]);
     }
 

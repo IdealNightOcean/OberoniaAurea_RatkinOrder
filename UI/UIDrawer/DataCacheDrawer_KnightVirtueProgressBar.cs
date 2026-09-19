@@ -1,4 +1,5 @@
 ﻿using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.DataLibrary;
@@ -8,12 +9,12 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_KnightVirtueProgressBar : UIDataDrawerBase<UIData_KnightVirtue>
+public class DataCacheDrawer_KnightVirtueProgressBar : DataCacheDrawerBase<DataCache_KnightVirtue>
 {
     private Vector2 scrollPosition_TraitBar;
     private Vector2 scrollPosition_StarGroup;
 
-    public UIDataDrawer_KnightVirtueProgressBar()
+    public DataCacheDrawer_KnightVirtueProgressBar()
     {
         DrawSize = new(600f, 70f);
         OutlineThickness = 0;

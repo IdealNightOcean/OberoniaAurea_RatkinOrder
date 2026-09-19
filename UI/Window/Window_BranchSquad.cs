@@ -1,4 +1,5 @@
 using NightOcean;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
@@ -41,16 +42,16 @@ public class Window_BranchSquad : OrderWindowBase
     private LazyMutable<int> MapRecommendationCount { get; }
 
     private int SelBranchIndex { get; set; }
-    private UIData_SquadInfo SelSquadInfo { get; set; }
+    private DataCache_SquadInfo SelSquadInfo { get; set; }
     private Branch SelBranch => SelSquadInfo?.Branch;
 
     private TabType CurTab { get; set; } = TabType.All;
     private List<TabRecord> Tabs { get; } = new(3);
 
-    private List<UIData_BranchSummary> BranchSummaryCaches { get; }
-    private List<UIData_BranchSummary> TabSummaryCaches { get; }
+    private List<DataCache_BranchSummary> BranchSummaryCaches { get; }
+    private List<DataCache_BranchSummary> TabSummaryCaches { get; }
 
-    private UIDataDrawer_SquadSummary SquadSummaryDrawer { get; } = new();
+    private DataCacheDrawer_SquadSummary SquadSummaryDrawer { get; } = new();
 
     private LazyMutable<string> SupplyRecoveryRateExplanation { get; }
     private LazyMutable<int> BombardSupportCeiling { get; }
@@ -911,7 +912,7 @@ public class Window_BranchSquad : OrderWindowBase
 
     }
 
-    private void DrawSquadEntry(Rect inRect, UIData_BranchSummary entry, int index)
+    private void DrawSquadEntry(Rect inRect, DataCache_BranchSummary entry, int index)
     {
         Rect summaryRect = inRect.ContractedBy(2f);
         if (Widgets.ButtonInvisible(summaryRect))
@@ -981,8 +982,8 @@ public class Window_BranchSquad : OrderWindowBase
         {
             try
             {
-                UIData_BranchSummary summaryUICache = new(branch, Map);
-                BranchSummaryCaches.Add(new UIData_BranchSummary(branch, Map));
+                DataCache_BranchSummary summaryUICache = new(branch, Map);
+                BranchSummaryCaches.Add(new DataCache_BranchSummary(branch, Map));
             }
             catch (Exception ex)
             {
@@ -1174,9 +1175,9 @@ public class Window_BranchSquad : OrderWindowBase
         windowRect = windowRect.Rounded();
     }
 
-    private class SquadEntryComparer : IComparer<UIData_BranchSummary>
+    private class SquadEntryComparer : IComparer<DataCache_BranchSummary>
     {
-        public int Compare(UIData_BranchSummary x, UIData_BranchSummary y)
+        public int Compare(DataCache_BranchSummary x, DataCache_BranchSummary y)
         {
             Branch xBranch = x?.Branch;
             Branch yBranch = y?.Branch;

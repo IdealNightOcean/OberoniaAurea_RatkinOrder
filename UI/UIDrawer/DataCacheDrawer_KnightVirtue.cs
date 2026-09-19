@@ -1,4 +1,5 @@
 using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.UI;
@@ -10,9 +11,9 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDataDrawer_KnightVirtue : UIDataDrawerBase<UIData_KnightVirtue>
+public class DataCacheDrawer_KnightVirtue : DataCacheDrawerBase<DataCache_KnightVirtue>
 {
-    public UIDataDrawer_KnightVirtue()
+    public DataCacheDrawer_KnightVirtue()
     {
         DrawSize = new(260f, 94f);
         OutlineThickness = 1;

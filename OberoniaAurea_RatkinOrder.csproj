@@ -157,13 +157,13 @@
     <Compile Include="Branch\BranchPopulationHandler.cs" />
     <Compile Include="Branch\BranchStoresReserveHandler_SubType.cs" />
     <Compile Include="Components\CacheEnty.cs" />
-    <Compile Include="Components\EventDispatcher.cs" />
     <Compile Include="Components\SimpleIntChangeRecord.cs" />
     <Compile Include="Components\StatComputeState.cs" />
     <Compile Include="Components\PathedTexture2D.cs" />
     <Compile Include="Components\HediffStageModifierBuilder.cs" />
     <Compile Include="Components\PlayerDespawnedPawnsTempRetention.cs" />
     <Compile Include="Components\ValueCacheManager.cs" />
+    <Compile Include="DataCache\DataCache_AroundKnightGroup.cs" />
     <Compile Include="DataLibrary\ColorLibrary.cs" />
     <Compile Include="DataLibrary\KeyLibrary_FormatArgName.cs" />
     <Compile Include="DefModExtension\BranchBuildingTrderSetter_Extension.cs" />
@@ -334,21 +334,17 @@
     <Compile Include="Thought\ThoughtWorker_Situational_Virtue.cs" />
     <Compile Include="Thought\ThoughtWorker_ResidentKnight_OrderFund.cs" />
     <Compile Include="Thought\Thought_Situational_Virtue.cs" />
-    <Compile Include="UI\UIData\IUIData.cs" />
-    <Compile Include="UI\UIData\UIDataState.cs" />
-    <Compile Include="UI\UIData\UIData_BranchSummary.cs" />
-    <Compile Include="UI\UIData\UIData_KnightAcademicStage.cs" />
-    <Compile Include="UI\UIData\UIData_KnightAcademicWithStage.cs" />
-    <Compile Include="UI\UIData\UIData_KnightVirtue.cs" />
-    <Compile Include="UI\UIDrawer\ScrollLayoutStrategy.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_KnightAcademicProgress.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_KnightAcademicProgressBar_Stage.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_MentorshipStudent.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_SelectableList.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_SelectableList_KnightAcademicStage.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_SquadSummary.cs" />
-    <Compile Include="UI\UIDrawer\UIDrawerBase.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_KnightVirtueProgressBar.cs" />
+    <Compile Include="DataCache\DataCache_BranchSummary.cs" />
+    <Compile Include="DataCache\DataCache_KnightAcademicStage.cs" />
+    <Compile Include="DataCache\DataCache_KnightAcademicWithStage.cs" />
+    <Compile Include="DataCache\DataCache_KnightVirtue.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_AroundKnightGroup.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightAcademicProgress.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightAcademicProgressBar_Stage.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_MentorshipStudent.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_SelectableList_KnightAcademicStage.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_SquadSummary.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightVirtueProgressBar.cs" />
     <Compile Include="UI\UIDrawer\UIDrawer_KnightVirtueTable.cs" />
     <Compile Include="UI\UIUtility.cs" />
     <Compile Include="UI\Widgets.cs" />
@@ -363,17 +359,15 @@
     <Compile Include="Utility\KnightVirtueUtility.cs" />
     <Compile Include="UI\UIDrawer\BranchTaskEntryDrawer.cs" />
     <Compile Include="UI\Dialog_BranchTrade.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_KnightVirtue.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawer_KnightAcademic.cs" />
-    <Compile Include="UI\UIData\UIDataBase.cs" />
-    <Compile Include="UI\UIData\UIData_KnightAcademic.cs" />
-    <Compile Include="UI\UIData\UIData_MentorshipStudent.cs" />
-    <Compile Include="UI\UIDrawer\UIDataDrawerBase.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightVirtue.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightAcademic.cs" />
+    <Compile Include="DataCache\DataCache_KnightAcademic.cs" />
+    <Compile Include="DataCache\DataCache_MentorshipStudent.cs" />
     <Compile Include="UI\Window\Window_QuestClique.cs" />
     <Compile Include="UI\Window\Window_ResidentKnight_AcademicArrange.cs" />
     <Compile Include="UI\Window\Window_BranchDemand.cs" />
     <Compile Include="UI\Window\OrderWindowBase.cs" />
-    <Compile Include="UI\UIData\UIData_SquadInfo.cs" />
+    <Compile Include="DataCache\DataCache_SquadInfo.cs" />
     <Compile Include="Components\KnightRecord.cs" />
     <Compile Include="Components\TrackedIntValue.cs" />
     <Compile Include="Components\TrackedFloatValue.cs" />
@@ -713,7 +707,7 @@
     <Compile Include="WorldObject\Mercy\WorldObject_UnsalableArtcraft.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="UI\UIData\UIData_BranchInfo.cs" />
+    <Compile Include="DataCache\DataCache_BranchInfo.cs" />
   </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -23,7 +23,7 @@ public class AcceptedBranchDemandHandler : IExposable, IOnRatkinOrderRemoved
 
     public AcceptedBranchDemandHandler()
     {
-        OberoniaAurea_Frame.Utility.OAFrame_MiscUtility.ValidateSingleton(Instance, nameof(AcceptedBranchDemandHandler));
+        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(AcceptedBranchDemandHandler));
         Instance = this;
     }
     public static void ClearStaticCache() => Instance = null;

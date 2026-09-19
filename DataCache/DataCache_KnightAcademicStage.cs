@@ -1,28 +1,29 @@
-﻿using UnityEngine;
+﻿using OberoniaAurea_Frame;
+using UnityEngine;
 
-namespace OberoniaAurea.RatkinOrder.UI;
+namespace OberoniaAurea.RatkinOrder.DataCache;
 
-public class UIData_KnightAcademicStage : UIDataBase
+public class DataCache_KnightAcademicStage : DataCacheBase
 {
     public KnightAcademicDef Academic { get; }
     public int StageLevel { get; private set; }
     public ResidentKnightAcademicStage Stage { get; private set; }
 
-    public UIData_KnightAcademicStage(KnightAcademicDef academic, int stageLevel)
+    public DataCache_KnightAcademicStage(KnightAcademicDef academic, int stageLevel)
     {
         Academic = academic;
         if (academic is not null)
             StageLevel = Mathf.Clamp(stageLevel, 0, Academic.MaxStageLevel);
     }
 
-    protected override UIDataState RefreshInner()
+    protected override DataCacheState RefreshInner()
     {
         if (Academic is null)
-            return UIDataState.Empty;
+            return DataCacheState.Empty;
 
         Stage = Academic.GetStage(StageLevel);
 
         StageLevel = Mathf.Clamp(StageLevel, 0, Academic.MaxStageLevel);
-        return UIDataState.Ready;
+        return DataCacheState.Ready;
     }
 }
