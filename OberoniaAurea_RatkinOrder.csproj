@@ -339,12 +339,14 @@
     <Compile Include="DataCache\DataCache_KnightAcademicWithStage.cs" />
     <Compile Include="DataCache\DataCache_KnightVirtue.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_AroundKnightGroup.cs" />
+    <Compile Include="UI\UIDrawer\DataCacheDrawer_AroundKnightGroupTable.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightAcademicProgress.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightAcademicProgressBar_Stage.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_MentorshipStudent.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_SelectableList_KnightAcademicStage.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_SquadSummary.cs" />
     <Compile Include="UI\UIDrawer\DataCacheDrawer_KnightVirtueProgressBar.cs" />
+    <Compile Include="UI\UIDrawer\UIDrawer_AroundKnightGroupTable.cs" />
     <Compile Include="UI\UIDrawer\UIDrawer_KnightVirtueTable.cs" />
     <Compile Include="UI\UIUtility.cs" />
     <Compile Include="UI\Widgets.cs" />

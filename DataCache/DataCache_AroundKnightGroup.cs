@@ -18,6 +18,8 @@ public class DataCache_AroundKnightGroup : DataCacheBase
         InvisitionChanceExplaination = new(refreshFunc: RefreshInvisitionChanceExplaination);
     }
 
+    public static DataCache_AroundKnightGroup EmptyData => new(group: null);
+
     protected override DataCacheState RefreshInner()
     {
         if (Group is null || Group.Branch is null)

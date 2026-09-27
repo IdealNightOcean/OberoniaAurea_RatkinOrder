@@ -1,7 +1,9 @@
 ﻿using NightOcean;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -32,17 +34,17 @@ public partial class Window_OrderStation : OrderWindowBase
     private IReadOnlyList<(string condition, bool isMet)> StationLevelRestrictionDescs { get; }
     private Texture2D TopShieldTexture { get; }
     private ResidentKnightEntryDrawer ShowDetailDrawer { get; set; }
-    private LazyMutable<List<KeyValuePair<AroundKnightGroup, float>>> AroundKnightGroups { get; }
-    private int AroundGroupTipIndex { get; set; } = -1;
-    private string AroundGroupTipCache { get; set; } = string.Empty;
+
     private List<ResidentKnightEntryDrawer> ResidentKnightDrawers { get; }
     private string PreferredBuildingsStr { get; } = string.Empty;
+
+    private List<DataCache_AroundKnightGroup> aroundGroups;
+    private UIDrawer_AroundKnightGroupTable aroundGroupTableDrawer;
 
     public Window_OrderStation(Map map) : base()
     {
         Map = map;
 
-        AroundKnightGroups = new(refreshFunc: RefreshAroundKnightGroups);
         PreferredBuildingsStr = GetPreferredBuildingsStr();
 
         OrderStationHandler.Instance.RefreshCache();
@@ -61,7 +63,18 @@ public partial class Window_OrderStation : OrderWindowBase
         {
             ResidentKnightDrawers.Add(new ResidentKnightEntryDrawer(this, record, Map));
         }
-        RefreshAroundKnightGroups();
+
+        aroundGroups = new(AroundKnightGroupsManager.AroundKnightGroups.Count);
+        for (int i = 0; i < AroundKnightGroupsManager.AroundKnightGroups.Count; i++)
+        {
+            aroundGroups.Add(new DataCache_AroundKnightGroup(AroundKnightGroupsManager.AroundKnightGroups[i]));
+        }
+        if (aroundGroups.Count <= 5)
+        {
+            aroundGroups.Add(DataCache_AroundKnightGroup.EmptyData);
+        }
+        aroundGroupTableDrawer = new UIDrawer_AroundKnightGroupTable(aroundGroups);
+
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -387,7 +400,7 @@ public partial class Window_OrderStation : OrderWindowBase
         viewRect.width -= 16f;
         float entryWidth = viewRect.width;
 
-        List<KeyValuePair<AroundKnightGroup, float>> aroundKnightGroups = AroundKnightGroups.Value;
+        List<KeyValuePair<AroundKnightGroup, float>> aroundKnightGroups;
         int groupCount = aroundKnightGroups.Count;
         int maxCount = Mathf.Max(5, groupCount);
         viewRect.height = maxCount * entryHeight;
@@ -398,11 +411,6 @@ public partial class Window_OrderStation : OrderWindowBase
         {
             reusedRect = new(entryX, entryY, entryWidth, entryHeight);
             entryY += entryHeight;
-
-            if (DrawAroundKnightGroup(reusedRect, aroundKnightGroups[i].Key, aroundKnightGroups[i].Value, i))
-            {
-                AroundKnightGroups.MarkDirty();
-            }
         }
 
         Text.Font = GameFont.Medium;
@@ -427,100 +435,19 @@ public partial class Window_OrderStation : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private bool DrawAroundKnightGroup(Rect inRect, AroundKnightGroup group, float successRate, int index)
+
+
+    private void OnInvitationGroup(DataCache_AroundKnightGroup group)
     {
-        if ((index & 1) == 0)
-        {
-            GUI.DrawTexture(inRect, rightList_Dark);
-        }
+        bool contains = AroundKnightGroupsManager.AroundKnightGroups.Contains(group.Group);
+        bool cacheContains = aroundGroups.Contains(group);
+        if (contains == cacheContains)
+            return;
 
-        Rect reusedRect = OARO_UIUtility.CenterRectOnY(inRect, inRect.x + 2f, 55f, 60f);
-        GUI.DrawTexture(reusedRect, aroundKnightGroupIcon, ScaleMode.ScaleToFit);
-
-        Text.Anchor = TextAnchor.MiddleLeft;
-
-        reusedRect = new(reusedRect.xMax + 8f, inRect.y + 24f, 105f, 32f);
-        Widgets.LabelEllipses(reusedRect, group.Branch.Name);
-        TooltipHandler.TipRegion(reusedRect, () => group.Branch.NameColored ?? string.Empty, uniqueId: 3047428);
-
-        reusedRect = new(reusedRect.xMin + 16f, reusedRect.yMax, 97f, 32f);
-        Widgets.LabelEllipses(reusedRect, "└  " + group.RatkinOrder.Name);
-        TooltipHandler.TipRegion(reusedRect, () => group.RatkinOrder.NameColored ?? string.Empty, uniqueId: 3047429);
-
-        Text.Anchor = TextAnchor.MiddleCenter;
-
-        reusedRect = OARO_UIUtility.CenterRectOnY(inRect, inRect.x + 176f, 72f, 32f);
-        Widgets.Label(reusedRect, $"OARO_AroundKnightGroup_{group.CurBusyLevel}".Translate());
-
-        Text.Anchor = TextAnchor.MiddleCenter;
-        reusedRect = new(reusedRect.xMax, inRect.y, 96f, inRect.height);
-        Rect routeRect = reusedRect;
-        routeRect.yMin += 4f;
-        routeRect.yMax -= 4f;
-        routeRect.height = reusedRect.height / 3f;
-        Widgets.Label(routeRect, group.Source);
-        routeRect = new(reusedRect.x, reusedRect.y + reusedRect.height / 3f, reusedRect.width, reusedRect.height / 3f);
-        Widgets.Label(routeRect, "|");
-        routeRect = new(reusedRect.x, reusedRect.yMax - reusedRect.height / 3f, reusedRect.width, reusedRect.height / 3f);
-        Widgets.Label(routeRect, group.Destination);
-
-        Text.Anchor = TextAnchor.MiddleCenter;
-        reusedRect = new(reusedRect.xMax, inRect.y, 64f, inRect.height);
-        reusedRect.ContractedBy(2f);
-        if (Mouse.IsOver(reusedRect))
-        {
-            if (index != AroundGroupTipIndex)
-            {
-                AroundGroupTipIndex = index;
-                string aroundGroupTipCache = string.Empty;
-                GlobalInteractionUtility.InvitationAcceptanceChance(group, resultOnly: false, out aroundGroupTipCache);
-                AroundGroupTipCache = aroundGroupTipCache;
-            }
-            if (!String.IsNullOrEmpty(AroundGroupTipCache))
-            {
-                TooltipHandler.TipRegion(reusedRect, () => AroundGroupTipCache, 21345447);
-            }
-        }
-
-        string buttonText = "OAFrame_Invite".Translate() + "\n" + successRate.ToStringPercent("F0");
-        if (OARO_UIUtility.TextButtonImage(
-            butRect: reusedRect,
-            label: buttonText,
-            baseTex: aroundKnightGroupButton,
-            downTex: aroundKnightGroupButton_Down))
-        {
-            Map map = OARO_MapUtility.GetRationalPlayerHomeMap(forQuest: true, canBeSpace: false);
-            GlobalInteractionUtility.InviteAroundKnightGroup(group, map);
-            return true;
-        }
-        return false;
-    }
-    private List<KeyValuePair<AroundKnightGroup, float>> RefreshAroundKnightGroups()
-    {
-        AroundGroupTipIndex = -1;
-        AroundGroupTipCache = string.Empty;
-
-        List<KeyValuePair<AroundKnightGroup, float>> pairs = new(AroundKnightGroupsManager.AroundKnightGroups.Count);
-        IReadOnlyList<AroundKnightGroup> tempGroups = AroundKnightGroupsManager.AroundKnightGroups;
-        for (int i = 0; i < tempGroups.Count; i++)
-        {
-            float successRate = 0f;
-            try
-            {
-                successRate = GlobalInteractionUtility.InvitationAcceptanceChance(tempGroups[i], resultOnly: true, out _);
-            }
-            catch (Exception ex)
-            {
-                ModUtility.LogExceptionError(ex,
-                    errorDesc: $"get invitation acceptance chance of {nameof(AroundKnightGroup)}",
-                    typeName: nameof(Window_OrderStation),
-                    methodName: nameof(RefreshAroundKnightGroups),
-                    needStackTrace: true);
-            }
-
-            pairs.Add(new KeyValuePair<AroundKnightGroup, float>(tempGroups[i], successRate));
-        }
-        return pairs;
+        if (contains && !cacheContains)
+            aroundGroups.Add(group);
+        else
+            aroundGroups.Remove(group);
     }
 
     private void ClearShowDetailDrawer()

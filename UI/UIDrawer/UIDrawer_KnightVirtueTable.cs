@@ -8,13 +8,8 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class UIDrawer_KnightVirtueTable : IUIDrawer
+public class UIDrawer_KnightVirtueTable : UIDrawerBase
 {
-    public Vector2 DrawSize { get; protected set; } = new(915f + 18f, 558f);
-    public int OutlineThickness => 0;
-
-    public TextStyle TextStyle { get; set; } = TextStyle.DefaultStyle;
-
     private Vector2 scrollPosition_TableBody;
 
     private readonly Rect[] reusedRectArr = new Rect[5];
@@ -22,9 +17,10 @@ public class UIDrawer_KnightVirtueTable : IUIDrawer
     public ResidentKnight Knight { get; protected set; }
     public HashSet<KnightVirtueDef> ActivedVirtues { get; } = [];
 
-    public void SetDrawSize(Vector2 size) => DrawSize = size;
-
-    public UIDrawer_KnightVirtueTable() { }
+    public UIDrawer_KnightVirtueTable() 
+    {
+        DrawSize = new(915f + 18f, 558f);
+    }
 
     public void SetKnight(ResidentKnight knight)
     {
@@ -34,7 +30,6 @@ public class UIDrawer_KnightVirtueTable : IUIDrawer
         {
             ActivedVirtues.AddRange(knight.VirtueHandler.Virtues.Select(v => v.Def));
         }
-
     }
 
     public void Draw(Vector2 position)
