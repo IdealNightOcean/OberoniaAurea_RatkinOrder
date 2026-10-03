@@ -1,11 +1,6 @@
 ﻿using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea_Frame.UI;
-using System;
-using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using UnityEngine;
 using Verse;
 
@@ -30,9 +25,10 @@ public class UIDrawer_AroundKnightGroupTable : UIDrawerBase
     {
         Rect boxRect = new(position, DrawSize);
 
-        float headerHeight = Mathf.Max(boxRect.height, 30f);
+        float headerHeight = Mathf.Max(boxRect.height * 0.075f, 30f);
         Rect headerRect = new(boxRect.x, boxRect.y, boxRect.width, headerHeight);
         Rect tailRect = new(boxRect.x, boxRect.yMax - headerHeight, boxRect.width, headerHeight);
+        Rect bodyRect = new(boxRect.x, headerRect.yMax, boxRect.width, boxRect.height - headerHeight * 2f);
 
         this.TextStyle = new(font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
         Rect headingRect = new(boxRect.x, boxRect.y, headerRect.width * 0.45f, headerRect.height);
@@ -47,10 +43,7 @@ public class UIDrawer_AroundKnightGroupTable : UIDrawerBase
         headingRect = new(headingRect.xMax, boxRect.y, headerRect.width * 0.2f, headerRect.height);
         OAFrame_Widgets.DrawLabel(headingRect, "OARO_SuccessRate".Translate(), TextStyle);
 
-        Rect bodyRect = new(boxRect.x, headerRect.yMax, boxRect.width, boxRect.height - headerHeight * 2f);
-        BodyDrawer.SetDrawSizeAspectFit(bodyRect.size);
+        BodyDrawer.SetDrawSize(bodyRect.size);
         BodyDrawer.Draw(bodyRect.position);
-
-
     }
 }

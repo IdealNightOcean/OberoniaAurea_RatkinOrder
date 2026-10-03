@@ -23,7 +23,7 @@ public class DataCache_AroundKnightGroup : DataCacheBase
     protected override DataCacheState RefreshInner()
     {
         if (Group is null || Group.Branch is null)
-            return DataCacheState.Invalid;
+            return DataCacheState.Empty;
 
         InvisitionChance = GlobalInteractionUtility.InvitationAcceptanceChance(Group, resultOnly: true, out _);
         InvisitionChanceExplaination.MarkDirty();

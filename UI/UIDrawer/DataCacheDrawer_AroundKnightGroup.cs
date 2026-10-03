@@ -10,7 +10,7 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 
-public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_AroundKnightGroup>,IDisposable
+public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_AroundKnightGroup>, IDisposable
 {
     public Color BackgroundColor;
     public readonly EventDispatcher<Action<DataCache_AroundKnightGroup>> OnInvitationButtonClicked = new();
@@ -34,7 +34,7 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
 
         // BusyLevel：x (0.45f~0.6f)
         Rect busyLevelRect = new(position.x + DrawSize.x * 0.45f, position.y, DrawSize.x * 0.15f, DrawSize.y);
-        busyLevelRect = busyLevelRect.CenterPixelSegmentOnX(0.9f);
+        busyLevelRect = busyLevelRect.CenterSegmentOnX(0.9f);
 
         // Route：x (0.6f~0.8f)
         Rect routeRect = new(position.x + DrawSize.x * 0.6f, position.y, DrawSize.x * 0.2f, DrawSize.y);
@@ -42,7 +42,7 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
 
         // InvitationButton：x (0.8f~1.0f)
         Rect buttonRect = new(position.x + DrawSize.x * 0.8f, position.y, DrawSize.x * 0.1f, DrawSize.y);
-        buttonRect = buttonRect.CenterPixelSegmentOnX(0.9f);
+        buttonRect = buttonRect.CenterSegmentOnX(0.9f);
 
         if (DrawData.IsDataValid)
         {
@@ -70,9 +70,14 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
         }
         else
         {
+
+            TextStyle = new(Color.gray, GameFont.Medium, TextAnchor.MiddleCenter);
+            OAFrame_Widgets.DrawLabel(boxRect, "OARO_StationWin_NoOtherAroundKnightGroup".Translate(), TextStyle);
+
+            /*
             TextStyle = new(GameFont.Medium, TextAnchor.MiddleLeft);
             OAFrame_Widgets.DrawLabel(squadNameRect.TopHalf(), "--", TextStyle);
-            TextStyle = new(DrawData.Group.RatkinOrder.Color, GameFont.Medium, TextAnchor.MiddleLeft);
+            TextStyle = new(GameFont.Medium, TextAnchor.MiddleLeft);
             OAFrame_Widgets.DrawLabel(squadNameRect.BottomHalf(), " └  --", TextStyle);
 
             TextStyle = new(GameFont.Medium, TextAnchor.MiddleCenter);
@@ -85,6 +90,7 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
 
             string buttonText = $"{"OAFrame_Invite".Translate()}\n--";
             OARO_Widgets.DefaultTextButtonDisableable(buttonRect, buttonText, acceptance: false);
+            */
         }
     }
 

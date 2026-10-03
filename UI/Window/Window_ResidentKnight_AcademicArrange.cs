@@ -1,4 +1,5 @@
-﻿using NightOcean.Utility;
+﻿using NightOcean.Collection;
+using NightOcean.Utility;
 using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
@@ -7,6 +8,7 @@ using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -41,7 +43,7 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
     private readonly DataCacheDrawer_KnightAcademicProgress AcademicProgressDrawer;
     private readonly DataCacheDrawer_SelectableList<DataCache_KnightVirtue, DataCacheDrawer_KnightVirtueProgressBar> virtueProgressListDrawer;
     private readonly DataCacheDrawer_SelectableList<DataCache_KnightVirtue, DataCacheDrawer_KnightVirtue> virtueListDrawer;
-    private readonly List<DataCache_MentorshipStudent> students = [];
+    private readonly PaddedList<DataCache_MentorshipStudent> students;
     private readonly DataCacheDrawer_SelectableList<DataCache_MentorshipStudent, DataCacheDrawer_MentorshipStudent> studentsDrawer;
 
     private readonly UIDrawer_KnightVirtueTable virtueTableDrawer;
@@ -106,16 +108,10 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
         };
 
+        students = new(minCount: 2, fillValueFactory: () => DataCache_MentorshipStudent.EmptyData);
         if (MentorshipManager.Instance.TryGetStudentsOfTeacher(Knight, out HashSet<ResidentPawn> studentsOfKnight))
         {
-            foreach (ResidentPawn student in studentsOfKnight)
-            {
-                students.Add(new DataCache_MentorshipStudent(this.Knight, student));
-            }
-        }
-        while (students.Count < 2)
-        {
-            students.Add(DataCache_MentorshipStudent.EmptyData);
+            students.AddRange(studentsOfKnight.Select(student => new DataCache_MentorshipStudent(this.Knight, student)));
         }
         studentsDrawer = new(new DataCacheDrawer_MentorshipStudent(), students)
         {
@@ -124,7 +120,6 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             HorizontalScroll = false,
             LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
         };
-
 
         virtueTableDrawer = new();
         virtueTableDrawer.SetKnight(Knight);

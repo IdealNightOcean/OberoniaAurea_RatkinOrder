@@ -1,9 +1,8 @@
-﻿using NightOcean;
+﻿using NightOcean.Collection;
 using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.DataLibrary;
-using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -38,7 +37,7 @@ public partial class Window_OrderStation : OrderWindowBase
     private List<ResidentKnightEntryDrawer> ResidentKnightDrawers { get; }
     private string PreferredBuildingsStr { get; } = string.Empty;
 
-    private List<DataCache_AroundKnightGroup> aroundGroups;
+    private PaddedList<DataCache_AroundKnightGroup> aroundGroups;
     private UIDrawer_AroundKnightGroupTable aroundGroupTableDrawer;
 
     public Window_OrderStation(Map map) : base()
@@ -64,15 +63,8 @@ public partial class Window_OrderStation : OrderWindowBase
             ResidentKnightDrawers.Add(new ResidentKnightEntryDrawer(this, record, Map));
         }
 
-        aroundGroups = new(AroundKnightGroupsManager.AroundKnightGroups.Count);
-        for (int i = 0; i < AroundKnightGroupsManager.AroundKnightGroups.Count; i++)
-        {
-            aroundGroups.Add(new DataCache_AroundKnightGroup(AroundKnightGroupsManager.AroundKnightGroups[i]));
-        }
-        if (aroundGroups.Count <= 5)
-        {
-            aroundGroups.Add(DataCache_AroundKnightGroup.EmptyData);
-        }
+        aroundGroups = new(minCount: 5, fillValueFactory: () => DataCache_AroundKnightGroup.EmptyData);
+        aroundGroups.AddRange(AroundKnightGroupsManager.AroundKnightGroups.Select(group => new DataCache_AroundKnightGroup(group)));
         aroundGroupTableDrawer = new UIDrawer_AroundKnightGroupTable(aroundGroups);
 
     }
@@ -368,6 +360,10 @@ public partial class Window_OrderStation : OrderWindowBase
 
     private void DrawAroundKnightGroups(Rect inRect)
     {
+        aroundGroupTableDrawer.SetDrawSize(inRect.size);
+        aroundGroupTableDrawer.Draw(inRect.position);
+        return;
+
         GUI.DrawTexture(inRect, rightBackground);
         inRect = inRect.ContractedBy(3f);
 
@@ -400,8 +396,7 @@ public partial class Window_OrderStation : OrderWindowBase
         viewRect.width -= 16f;
         float entryWidth = viewRect.width;
 
-        List<KeyValuePair<AroundKnightGroup, float>> aroundKnightGroups;
-        int groupCount = aroundKnightGroups.Count;
+        int groupCount = aroundGroups.Count;
         int maxCount = Mathf.Max(5, groupCount);
         viewRect.height = maxCount * entryHeight;
 

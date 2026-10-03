@@ -5,7 +5,6 @@ using OberoniaAurea_Frame.UI;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using Verse;
 
 namespace OberoniaAurea.RatkinOrder.UI;
 

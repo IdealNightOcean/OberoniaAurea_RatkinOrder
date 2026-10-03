@@ -17,7 +17,7 @@ public class UIDrawer_KnightVirtueTable : UIDrawerBase
     public ResidentKnight Knight { get; protected set; }
     public HashSet<KnightVirtueDef> ActivedVirtues { get; } = [];
 
-    public UIDrawer_KnightVirtueTable() 
+    public UIDrawer_KnightVirtueTable()
     {
         DrawSize = new(915f + 18f, 558f);
     }
