@@ -25,7 +25,7 @@ public class DataCacheDrawer_KnightVirtue : DataCacheDrawerBase<DataCache_Knight
         Rect innerBoxRect = GenUI.ContractedBy(boxRect, OutlineThickness);
         Widgets.DrawBoxSolid(boxRect, OARO_ColorLibrary.MediumDarkBackground);
 
-        float verticalLineX = innerBoxRect.xMin + innerBoxRect.width * (1f / 3f);
+        float verticalLineX = innerBoxRect.xMin + innerBoxRect.width * 0.3f;
         float horizontalLine2Y = innerBoxRect.yMin + innerBoxRect.height * (1f / 3f);
         float horizontalLine3Y = innerBoxRect.yMin + innerBoxRect.height * (2f / 3f);
 
@@ -35,16 +35,15 @@ public class DataCacheDrawer_KnightVirtue : DataCacheDrawerBase<DataCache_Knight
         TextStyle = new(GameFont.Medium, TextAnchor.MiddleCenter);
         OAFrame_Widgets.DrawLabel(labelRect, DrawData.VirtueDef.LabelCap, TextStyle);
 
-        float levelRectHeight = innerBoxRect.height / 3f;
+        float levelRectHeight = innerBoxRect.height * (1f / 3f);
+        float levelRectWidth = innerBoxRect.width - verticalLineX;
         for (int i = 0; i < DrawData.Virtue.Def.MaxLevel; i++)
         {
-            Rect levelRect = innerBoxRect;
-            levelRect.yMin = innerBoxRect.yMin + i * levelRectHeight;
-            levelRect.yMax = levelRect.yMin + levelRectHeight;
+            Rect levelRect = new(verticalLineX, innerBoxRect.yMin + i * levelRectHeight, levelRectWidth, levelRectHeight);
 
             DrawVirtueTrait(inRect: levelRect, level: i + 1);
 
-            OAFrame_Widgets.DrawLineHorizontal(new Vector2(levelRect.xMin, levelRect.yMax), levelRect.width, OARO_ColorLibrary.CommonOutline);
+            //  OAFrame_Widgets.DrawLineHorizontal(new Vector2(levelRect.xMin, levelRect.yMax), levelRect.width, OARO_ColorLibrary.CommonOutline);
         }
 
         OAFrame_Widgets.DrawBox(boxRect, OARO_ColorLibrary.CommonOutline, thickness: 1);
@@ -139,18 +138,20 @@ public class DataCacheDrawer_KnightVirtue : DataCacheDrawerBase<DataCache_Knight
         OAFrame_Widgets.DrawLabel(labelRect, "OARO_KnightVirtue_SelectTrait".Translate(), TextStyle);
 
         IReadOnlyList<KnightVirtueTraitDef> traitOptions = DrawData.VirtueDef.GetTraitOptionsForLevel(level);
+
         Rect opt1Rect = infoRect.LeftPart(0.33f);
         KnightVirtueTraitDef optTrait1 = traitOptions.ElementAtOrDefault(0) ?? OARO_ModDefOf.OARO_BaseTrait;
         TooltipHandler.TipRegion(opt1Rect, optTrait1.description);
-        if (OARO_Widgets.DefaultTextButton(opt1Rect, string.Empty))
-        {
-            DrawData.Virtue.TrySelectTraitForLevel(optTrait1, level);
-        }
 
         KnightVirtueTraitDef optTrait2 = traitOptions.ElementAtOrDefault(1) ?? OARO_ModDefOf.OARO_BaseTrait;
         Rect opt2Rect = infoRect.RightPart(0.33f);
         TooltipHandler.TipRegion(opt2Rect, optTrait2.description);
-        if (OARO_Widgets.DefaultTextButton(opt2Rect, string.Empty))
+
+        if (OAFrame_Widgets.DefaultTextButtonImageFitted(opt1Rect, string.Empty, OARO_IconLibrary.AttackUpIcon, doMouseoverSound: true))
+        {
+            DrawData.Virtue.TrySelectTraitForLevel(optTrait1, level);
+        }
+        if (OAFrame_Widgets.DefaultTextButtonImageFitted(opt2Rect, string.Empty, OARO_IconLibrary.AttackUpIcon, doMouseoverSound: true))
         {
             DrawData.Virtue.TrySelectTraitForLevel(optTrait2, level);
         }

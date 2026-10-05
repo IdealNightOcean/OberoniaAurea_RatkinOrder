@@ -1,29 +1,29 @@
 using NightOcean.Utility;
 using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
+using OberoniaAurea_Frame.DataLibrary;
 using OberoniaAurea_Frame.UI;
+using RimWorld;
 using UnityEngine;
 using Verse;
 namespace OberoniaAurea.RatkinOrder.UI;
 
 public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCache_KnightAcademicWithStage>
 {
-    private int SelectedStageIndex => AcademicStagesListDrawer.SelectedIndex;
-    private DataCache_KnightAcademicStage SelectedStage => AcademicStagesListDrawer.SelectedItem;
+    private int SelectedStageIndex => stagesListDrawer.SelectedIndex;
+    private DataCache_KnightAcademicStage SelectedStage => stagesListDrawer.SelectedItem;
 
-    private DataCacheDrawer_KnightAcademicProgressBar_Stage StageDrawer { get; }
-    private DataCacheDrawer_SelectableList_KnightAcademicStage AcademicStagesListDrawer { get; }
-
-
-    private bool AcademicStageDrawerDatasInited { get; set; }
+    private readonly DataCacheDrawer_SelectableList_KnightAcademicStage stagesListDrawer;
 
     public DataCacheDrawer_KnightAcademicProgress()
     {
         DrawSize = new Vector2(1384f, 736f);
         OutlineThickness = 2;
 
-        this.StageDrawer = new();
-        this.AcademicStagesListDrawer = new(drawer: StageDrawer, drawDatas: [], parentAcademicData: null)
+        this.stagesListDrawer = new(
+            drawer: new DataCacheDrawer_KnightAcademicProgressBar_Stage(),
+            drawDatas: [],
+            parentAcademicData: null)
         {
             RowLimit = 1,
             ColumnLimit = 4,
@@ -34,22 +34,13 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
 
     public override void SetDrawData(DataCache_KnightAcademicWithStage drawData)
     {
+        if (drawData == DrawData)
+            return;
+
+        drawData ??= DataCache_KnightAcademicWithStage.EmptyData;
         base.SetDrawData(drawData);
-        AcademicStagesListDrawer.ResetSelection();
-        AcademicStageDrawerDatasInited = false;
-    }
 
-    private void InitAcademicStageDrawerDatas(Rect drawRect)
-    {
-        if (DrawData is null)
-            SetDrawData(DataCache_KnightAcademicWithStage.EmptyData);
-
-        DrawData.Refresh();
-        AcademicStagesListDrawer.SetDrawDatas(DrawData.StagesDatas);
-        AcademicStagesListDrawer.SetParentAcademicData(DrawData);
-        AcademicStagesListDrawer.SetDrawSize(drawRect.size);
-
-        AcademicStageDrawerDatasInited = true;
+        stagesListDrawer.SetParentAcademicData(DrawData);
     }
 
     protected override void DrawInner(Vector2 position)
@@ -67,11 +58,9 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
         OAFrame_Widgets.DrawLabel(labelRect, DrawData.IsDataValid ? DrawData.Academic.LabelCap : "---", this.TextStyle);
 
         float stagesRectHeight = topRect.height * (2f / 3f);
-        StageDrawer.SetDrawSizeByHeight(stagesRectHeight - 2f - 20f);
         Rect stagesRect = new(0f, topRect.yMax - stagesRectHeight, topRect.width * 0.92f, stagesRectHeight);
         stagesRect = GenUI.CenteredOnXIn(stagesRect, topRect);
         DrawStages(stagesRect);
-
 
         DrawBottom(bottomRect);
 
@@ -82,12 +71,8 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
         Widgets.DrawBox(inRect);
         Rect innerRect = GenUI.ContractedBy(inRect, 1);
 
-        if (!AcademicStageDrawerDatasInited)
-        {
-            InitAcademicStageDrawerDatas(inRect);
-        }
-
-        AcademicStagesListDrawer.Draw(innerRect.position);
+        stagesListDrawer.SetDrawSize(innerRect.size);
+        stagesListDrawer.Draw(innerRect.position);
     }
 
     private void DrawBottom(Rect inRect)
@@ -122,8 +107,39 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
             else if (selectedStage.StageLevel == DrawData.StageLevel + 1)
             {
                 this.TextStyle = new(fontSize: 30, anchor: TextAnchor.MiddleCenter);
-                OAFrame_Widgets.DrawLabel(unlockPointRect, DrawData.UpgradePointsCost.ToString("F0"), this.TextStyle);
-                TooltipHandler.TipRegion(unlockPointRect, () => DrawData?.UpgradePointsCostExplanation.Value ?? string.Empty, 325832412);
+                OAFrame_Widgets.DrawLabel(
+                    rect: unlockPointRect,
+                    label: "OARO_MeditationPointsSuffix".Translate(DrawData.UpgradePointsCost.ToString("F0").Named(KeyLibrary_FormatArgName.Count)),
+                    textStyle: this.TextStyle);
+                TooltipHandler.TipRegion(unlockPointRect, () => DrawData.UpgradePointsCostExplanation.Value ?? string.Empty, 325832412);
+
+                if (OARO_Widgets.DefaultTextButtonDisableable(unlockButtonRect, "OARO_Unlock".Translate(), DrawData.CanActiveBySelf))
+                {
+                    AcceptanceReport acceptance = DrawData.Knight.AcademicHandler.CanUpgradeAcademic(academicDef: DrawData.Academic,
+                                                                                                     directly: false,
+                                                                                                     resultOnly: false);
+                    if (acceptance)
+                    {
+                        DrawData.Knight.AcademicHandler.UpgradeAcademic(DrawData.Academic);
+                    }
+                    else
+                    {
+                        Messages.Message(
+                            text: "OARO_CanUpgradeAcademicLevelWithReason".Translate(acceptance.Reason.Named(KeyLibrary_FormatArgName.Reason)),
+                            def: MessageTypeDefOf.RejectInput,
+                            historical: false);
+                    }
+                }
+
+                if (DebugSettings.godMode)
+                {
+                    Text.Font = GameFont.Tiny;
+                    Rect devButtonRect = new(unlockButtonRect.xMax + 20f, unlockButtonRect.yMax - 20f, 40f, 20f);
+                    if (OARO_Widgets.DefaultTextButton(devButtonRect, "Dev：直接激活"))
+                    {
+                        DrawData.Knight.AcademicHandler.UpgradeAcademic(DrawData.Academic, directly: true);
+                    }
+                }
             }
             else
             {

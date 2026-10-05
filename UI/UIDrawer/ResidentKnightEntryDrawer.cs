@@ -281,7 +281,7 @@ public partial class Window_OrderStation
                 starCount++;
                 starRect = new(starRectX, starRectY, 18f, 18f);
                 starRectX += 20f;
-                GUI.DrawTexture(starRect, OARO_IconLibrary.StarBlack, ScaleMode.ScaleToFit);
+                OAFrame_Widgets.DrawTextureWithColor(starRect, OARO_IconLibrary.StarWhite, color: Color.black);
             }
             TooltipHandler.TipRegion(reusedRect, () => PreferredFurnitureExplanation.Value, uniqueId: 59748631);
 

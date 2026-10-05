@@ -6,7 +6,7 @@ namespace OberoniaAurea.RatkinOrder.DataLibrary;
 [StaticConstructorOnStartup]
 public static class OARO_IconLibrary
 {
-    public static Texture2D Placeholer { get; } = ContentFinder<Texture2D>.Get("UI/Common/OARO_DefaultButton_Inactive");
+    public static Texture2D Placeholer = ContentFinder<Texture2D>.Get("UI/Common/OARO_DefaultButton_Inactive");
 
     public static readonly Texture2D DefaultButton_Inactive = ContentFinder<Texture2D>.Get("UI/Common/OARO_DefaultButton_Inactive");
     public static readonly Texture2D DefaultButton_Active = ContentFinder<Texture2D>.Get("UI/Common/OARO_DefaultButton_Active");
@@ -18,10 +18,12 @@ public static class OARO_IconLibrary
     public static readonly Texture2D SmallExclamation = ContentFinder<Texture2D>.Get("UI/Common/OARO_SmallExclamation");
 
     public static readonly Texture2D StarWhite = ContentFinder<Texture2D>.Get("UI/Common/OARO_StarWhite");
-    public static readonly Texture2D StarBlack = ContentFinder<Texture2D>.Get("UI/Common/OARO_StarBlack");
 
-    public static readonly Texture2D ellipsisButton = ContentFinder<Texture2D>.Get("UI/Common/OARO_EllipsisButton");
-    public static readonly Texture2D ellipsisButton_Down = ContentFinder<Texture2D>.Get("UI/Common/OARO_EllipsisButton_Down");
+    public static readonly Texture2D EllipsisButton = ContentFinder<Texture2D>.Get("UI/Common/OARO_EllipsisButton");
+    public static readonly Texture2D EllipsisButton_Down = ContentFinder<Texture2D>.Get("UI/Common/OARO_EllipsisButton_Down");
+
+    public static readonly Texture2D OpenBookIcon = ContentFinder<Texture2D>.Get("UI/Common/OARO_OpenBook");
+    public static readonly Texture2D ClosedBookIcon = ContentFinder<Texture2D>.Get("UI/Common/OARO_ClosedBook");
 
     public static readonly Texture2D RecommendationIcon = ContentFinder<Texture2D>.Get("UI/BranchCommon/OARO_RecommendationIcon");
 
@@ -68,4 +70,9 @@ public static class OARO_IconLibrary
     /// 荣誉绑带（遮罩）
     /// </summary>
     public static readonly Texture2D HonorRibbonMask = ContentFinder<Texture2D>.Get("UI/BranchHonor/OARO_Ribbon_Mask");
+
+    /// <summary>
+    /// 攻击力上升图标
+    /// </summary>
+    public static readonly Texture2D AttackUpIcon = ContentFinder<Texture2D>.Get("UI/KnightVirtue/OARO_AttackUpIcon");
 }

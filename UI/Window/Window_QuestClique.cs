@@ -3,6 +3,7 @@ using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Collections.Generic;
@@ -359,8 +360,8 @@ public class Window_QuestClique : OrderWindowBase
         if (OARO_UIUtility.TextButtonImage(
             butRect: reusedRect,
             label: string.Empty,
-            baseTex: OARO_IconLibrary.ellipsisButton,
-            downTex: OARO_IconLibrary.ellipsisButton_Down))
+            baseTex: OARO_IconLibrary.EllipsisButton,
+            downTex: OARO_IconLibrary.EllipsisButton_Down))
         {
 
         }
@@ -406,14 +407,11 @@ public class Window_QuestClique : OrderWindowBase
         reusedRect = OARO_UIUtility.CenterRectOnX(reusedRect, reusedRect.y, 20f, 20f);
         if (clique.PreferredBuilding is not null)
         {
-            if (MainBranch?.BuildingHandler.HasBuilding(clique.PreferredBuilding) ?? false)
-            {
-                GUI.DrawTexture(reusedRect, OARO_IconLibrary.StarWhite);
-            }
-            else
-            {
-                GUI.DrawTexture(reusedRect, OARO_IconLibrary.StarBlack);
-            }
+            OAFrame_Widgets.DrawTextureWithColor(
+                position: reusedRect,
+                texture: OARO_IconLibrary.StarWhite,
+                color: (MainBranch?.BuildingHandler.HasBuilding(clique.PreferredBuilding) ?? false) ? Color.white : Color.black,
+                scaleMode: ScaleMode.ScaleToFit);
         }
 
         reusedRect = OARO_UIUtility.CenterRectOnY(topRect, topRect.xMax - 200f, 135f, 24f);
@@ -491,8 +489,8 @@ public class Window_QuestClique : OrderWindowBase
         if (OARO_UIUtility.TextButtonImage(
             butRect: reusedRect,
             label: string.Empty,
-            baseTex: OARO_IconLibrary.ellipsisButton,
-            downTex: OARO_IconLibrary.ellipsisButton_Down))
+            baseTex: OARO_IconLibrary.EllipsisButton,
+            downTex: OARO_IconLibrary.EllipsisButton_Down))
         {
 
         }

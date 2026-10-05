@@ -1,6 +1,7 @@
 ﻿using NightOcean.Utility;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.UI;
 using RimWorld;
 using System;
 using System.Runtime.CompilerServices;
@@ -226,7 +227,12 @@ public static class OARO_UIUtility
         Rect starRect = new(viewRect.x, viewRect.y, starSize.x, starSize.y);
         for (int i = 0; i < totalStarNum; i++)
         {
-            GUI.DrawTexture(starRect, i <= activeStarNum ? OARO_IconLibrary.StarWhite : OARO_IconLibrary.StarBlack, ScaleMode.ScaleToFit);
+            OAFrame_Widgets.DrawTextureWithColor(
+                position: starRect,
+                texture: OARO_IconLibrary.StarWhite,
+                color: i <= activeStarNum ? Color.white : Color.black,
+                scaleMode: ScaleMode.ScaleToFit);
+
             starRect.OffsetHorizontal(starSize.x + interval);
         }
         Widgets.EndScrollView();

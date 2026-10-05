@@ -17,7 +17,7 @@ public class DataCache_KnightAcademic : DataCacheBase
     public ResidentKnightAcademicStage Stage { get; private set; }
 
     private AcceptanceReport? canActiveBySelf;
-    public bool CanActiveBySelf => canActiveBySelf ??= AcademicUtility.CanActivateAcademicBySelf(Knight, Academic, resultOnly: false);
+    public AcceptanceReport CanActiveBySelf => canActiveBySelf ??= AcademicUtility.CanActivateAcademicBySelf(Knight, Academic, resultOnly: false);
 
     private float? costFactor;
     public float CostFactor

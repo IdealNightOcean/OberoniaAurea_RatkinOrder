@@ -113,8 +113,8 @@ public class Window_BranchList : OrderWindowBase
         if (OARO_UIUtility.TextButtonImage(
             butRect: reusedRectII,
             label: string.Empty,
-            baseTex: OARO_IconLibrary.ellipsisButton,
-            downTex: OARO_IconLibrary.ellipsisButton_Down,
+            baseTex: OARO_IconLibrary.EllipsisButton,
+            downTex: OARO_IconLibrary.EllipsisButton_Down,
             doMouseoverSound: true))
         {
             Window_Branch branchWin = new(branch, map: Map);

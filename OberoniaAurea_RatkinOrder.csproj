@@ -164,6 +164,7 @@
     <Compile Include="Components\PlayerDespawnedPawnsTempRetention.cs" />
     <Compile Include="Components\ValueCacheManager.cs" />
     <Compile Include="DataCache\DataCache_AroundKnightGroup.cs" />
+    <Compile Include="DataCache\DataCache_OrderStationTradition.cs" />
     <Compile Include="DataLibrary\ColorLibrary.cs" />
     <Compile Include="DataLibrary\KeyLibrary_FormatArgName.cs" />
     <Compile Include="DefModExtension\BranchBuildingTrderSetter_Extension.cs" />

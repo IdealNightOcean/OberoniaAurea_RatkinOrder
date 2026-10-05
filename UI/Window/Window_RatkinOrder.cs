@@ -724,8 +724,8 @@ public class Window_RatkinOrder : MainTabWindow
         if (OARO_UIUtility.TextButtonImage(
             reusedRect,
             string.Empty,
-            OARO_IconLibrary.ellipsisButton,
-            OARO_IconLibrary.ellipsisButton_Down,
+            OARO_IconLibrary.EllipsisButton,
+            OARO_IconLibrary.EllipsisButton_Down,
             doMouseoverSound: true))
         {
             Window_Branch branchWin = new(branch, map: Map);

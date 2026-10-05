@@ -26,8 +26,8 @@ public class UIDrawer_AroundKnightGroupTable : UIDrawerBase
         Rect boxRect = new(position, DrawSize);
 
         float headerHeight = Mathf.Max(boxRect.height * 0.075f, 30f);
-        Rect headerRect = new(boxRect.x, boxRect.y, boxRect.width, headerHeight);
-        Rect tailRect = new(boxRect.x, boxRect.yMax - headerHeight, boxRect.width, headerHeight);
+        Rect headerRect = new(boxRect.x, boxRect.y, boxRect.width - 20f, headerHeight);
+        Rect tailRect = new(boxRect.x, boxRect.yMax - headerHeight, boxRect.width - 20f, headerHeight);
         Rect bodyRect = new(boxRect.x, headerRect.yMax, boxRect.width, boxRect.height - headerHeight * 2f);
 
         this.TextStyle = new(font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);

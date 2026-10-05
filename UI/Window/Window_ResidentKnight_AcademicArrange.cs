@@ -83,9 +83,8 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             RowLimit = 5,
             ColumnLimit = 1,
             HorizontalScroll = false,
-            LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
+            LayoutStrategy = ScrollLayoutStrategy.ViewGivenItemAdapt
         };
-        academicListDrawer.SetDrawSize(new(280f, 560f));
 
         availableVirtues.Capacity = record.VirtueHandler.Virtues.Count;
         foreach (KnightVirtue virtue in record.VirtueHandler.Virtues)
@@ -98,14 +97,14 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             ColumnLimit = 1,
             HorizontalScroll = false,
             ItemInterval = new(0f, 48f),
-            LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
+            LayoutStrategy = ScrollLayoutStrategy.ViewGivenItemAdapt
         };
         virtueListDrawer = new(new DataCacheDrawer_KnightVirtue(), availableVirtues)
         {
             RowLimit = 3,
             ColumnLimit = 1,
             HorizontalScroll = false,
-            LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
+            LayoutStrategy = ScrollLayoutStrategy.ViewGivenItemAdapt
         };
 
         students = new(minCount: 2, fillValueFactory: () => DataCache_MentorshipStudent.EmptyData);
@@ -118,7 +117,7 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             RowLimit = 2,
             ColumnLimit = 1,
             HorizontalScroll = false,
-            LayoutStrategy = ScrollLayoutStrategy.ViewDerivedByRowCol
+            LayoutStrategy = ScrollLayoutStrategy.ViewGivenItemAdapt
         };
 
         virtueTableDrawer = new();
@@ -170,13 +169,15 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
         Rect pawnRect = new(mainInnerRect.xMin, mainInnerRect.yMin, 198f, 272f);
         DrawPawnSummary(pawnRect);
 
-        Rect academicRect = new(mainInnerRect.xMin, mainInnerRect.yMax - 560f, 280f, 560f);
+        float academicRectHeight = mainInnerRect.height * 0.6f;
+        Rect academicRect = new(mainInnerRect.xMin, mainInnerRect.yMax - academicRectHeight, mainInnerRect.width * 0.15f, academicRectHeight);
+        academicListDrawer.SetDrawSize(academicRect.size);
         academicListDrawer.Draw(academicRect.position);
 
         Rect rightRect = mainInnerRect;
         rightRect.xMin = academicRect.xMax;
 
-        Rect tabInfoRect = new(0f, 0f, mainInnerRect.width * 0.8f, mainInnerRect.height * 0.8f);
+        Rect tabInfoRect = new(0f, 0f, mainInnerRect.width * 0.85f, mainInnerRect.height * 0.85f);
         tabInfoRect = tabInfoRect.CenteredIn(rightRect);
 
         Rect tabRect = new(tabInfoRect.xMin, tabInfoRect.yMin - 32f, tabInfoRect.width, 32f);
@@ -191,8 +192,8 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
                 }
             case TabType.AcademicProgress:
                 {
-                    AcademicProgressDrawer.SetDrawSizeAspectFit(tabInfoRect.size);
-                    AcademicProgressDrawer.Draw(tabInfoRect.position);
+                    DrawAcademicInfo(tabInfoRect);
+
                     break;
                 }
             case TabType.VirtueInfo:
@@ -250,135 +251,18 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
 
     private void DrawAcademicInfo(Rect inRect)
     {
+        AcademicProgressDrawer.SetDrawSizeAspectFit(inRect.size);
         AcademicProgressDrawer.Draw(inRect.position);
-
-        /*
-        Rect innerRect = GenUI.ContractedBy(inRect, 2f);
-        float innerX = innerRect.xMin;
-        float innerY = innerRect.yMin;
-
-        Text.Font = GameFont.Medium;
-        Text.Anchor = TextAnchor.MiddleCenter;
-        Rect reusedRect = new(innerX + 24f, innerY, innerRect.width, 32f);
-        Widgets.Label(reusedRect, SelAcademicDef.LabelCap.Colorize(CheckAcademicColor));
-
-        reusedRect = OARO_UIUtility.CenterRectOnX(innerRect, innerY + 180f, 968f, 198f);
-        GUI.DrawTexture(reusedRect, stageBackground);
-
-        Rect stageOutRect = GenUI.ContractedBy(reusedRect, 2f);
-        Rect stageViewRect = stageOutRect;
-        stageViewRect.height -= 16f;
-
-        float entryX = stageViewRect.xMin;
-        float entryY = stageViewRect.yMin;
-        float entryWidth = 260f;
-        float entryHeight = stageViewRect.height;
-
-        stageViewRect.width = entryWidth * SelAcademicDef.academicStages.Count;
-
-        Widgets.BeginScrollView(stageOutRect, ref scrollPosition_AcademicStage, stageViewRect);
-        for (int i = 0; i < SelAcademicDef.academicStages.Count; i++)
-        {
-            Rect entryRect = new(entryX, entryY, entryWidth, entryHeight);
-            entryX += entryWidth;
-            // DrawAcademicStage(entryRect, i);
-        }
-        Widgets.EndScrollView();
-
-        if (CheckAcademicStage is null)
-        {
-            OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
-            return;
-        }
-
-        Text.Font = GameFont.Medium;
-        Text.Anchor = TextAnchor.MiddleCenter;
-        reusedRect = new(innerX + 220f, innerY + 430f, 240f, 64f);
-        Widgets.Label(reusedRect, $"{SelAcademicDef.LabelCap} - {CheckAcademicStage.label.CapitalizeFirst()}");
-
-        Text.Font = GameFont.Small;
-        Text.Anchor = TextAnchor.UpperCenter;
-        reusedRect = new(innerX + 220f, reusedRect.yMax + 24f, 240f, 152f);
-        Widgets.LabelScrollable(reusedRect, CheckAcademicStage.description, ref scrollPosition_AcademicDesc);
-
-
-        Text.Font = GameFont.Medium;
-        Text.Anchor = TextAnchor.MiddleCenter;
-        if (CheckAcademicStageLevel == SelAcademicStageLevel + 1)
-        {
-            reusedRect = new(innerX + 660f, innerY + 430f, 160f, 64f);
-            Widgets.Label(
-                rect: reusedRect,
-                label: "OARO_MeditationPointsSuffix".Translate(MeditationPointForSelAcademicUpgrade.ToString("F0").Named(KeyLibrary_FormatArgName.Count))
-                                                    .Colorize(NoAdditionalCostAcademicCeiling < AcademicHandler.TotalAcademicLevel.Value ? ColorLibrary.RedReadable : Color.white));
-
-            reusedRect = OARO_UIUtility.CenterRectOnX(reusedRect, reusedRect.yMax + 32f, 196f, 54f);
-            if (OARO_UIUtility.TextButtonImageDisableable(
-                 butRect: reusedRect,
-                 label: "OARO_Unlock".Translate(),
-                 acceptance: CheckAcademicStageAcceptance,
-                 baseTex: unlockButton,
-                 downTex: unlockButton_Down,
-                 doMouseoverSound: true))
-            {
-                AcceptanceReport acceptance = AcademicHandler.CanUpgradeAcademic(SelAcademicDef, directly: false, resultOnly: false);
-                if (acceptance)
-                {
-                    AcademicHandler.UpgradeAcademic(SelAcademicDef);
-                    RefreshSelStageLevel();
-                    PostArrangeNewAcademic?.Invoke();
-                }
-                else
-                {
-                    Messages.Message(
-                        text: "OARO_CanUpgradeAcademicLevelWithReason".Translate(acceptance.Reason.Named(KeyLibrary_FormatArgName.Reason)),
-                        def: MessageTypeDefOf.RejectInput,
-                        historical: false);
-                }
-            }
-
-            if (DebugSettings.godMode)
-            {
-                Text.Font = GameFont.Tiny;
-                reusedRect = new(reusedRect.xMax + 20f, reusedRect.yMax - 20f, 40f, 20f);
-                if (Widgets.ButtonText(reusedRect, "Dev"))
-                {
-                    AcademicHandler.UpgradeAcademic(SelAcademicDef, directly: true);
-                    PostArrangeNewAcademic?.Invoke();
-                    RefreshSelStageLevel();
-                }
-            }
-        }
-        else
-        {
-            reusedRect = new(innerX + 660f, innerY + 480f, 160f, 64f);
-            GUI.DrawTexture(reusedRect, textLace, ScaleMode.ScaleToFit);
-            TaggedString stageUnlockLabel;
-            if (CheckAcademicStageLevel <= SelAcademicStageLevel)
-            {
-                stageUnlockLabel = SelAcademicStageLevel == SelAcademicDef.MaxStageLevel
-                    ? "OARO_AlreadyAtMaxAcademicLevel".Translate()
-                    : "OARO_Unlocked".Translate();
-            }
-            else
-            {
-                stageUnlockLabel = "OARO_NeedPreAcademicLevel".Translate();
-            }
-            Widgets.Label(reusedRect, stageUnlockLabel);
-        }
-
-        OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
-        */
     }
 
     private void DrawVirtueInfo(Rect inRect)
     {
-        Rect listRect = inRect.LeftPart(0.35f);
+        Rect listRect = inRect.LeftPart(0.34f);
         listRect = listRect.CenterSegmentOnY(0.75f);
         virtueListDrawer.SetDrawSize(listRect.size);
         virtueListDrawer.Draw(listRect.position);
 
-        Rect tableRect = inRect.RightPart(0.65f);
+        Rect tableRect = inRect.RightPart(0.64f);
         tableRect = tableRect.CenterSegmentOnY(0.75f);
         virtueTableDrawer.SetDrawSize(tableRect.size);
         virtueTableDrawer.Draw(tableRect.position);
@@ -413,7 +297,6 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
     private void ClearSelection()
     {
         selAcademicData = DataCache_KnightAcademicWithStage.EmptyData;
-        virtueProgressListDrawer.SetDrawDatas([]);
     }
 
     private void DrawRankBackGround(Rect inRect)

@@ -36,13 +36,13 @@ public class DataCacheDrawer_KnightAcademicProgressBar_Stage : DataCacheDrawerBa
 
     protected override void DrawInner(Vector2 position)
     {
-        bool isActive = ParentKnightAcademic is not null && ParentKnightAcademic.IsDataValid && ParentKnightAcademic.StageLevel >= DrawData.StageLevel;
 
         Rect boxRect = new(position, DrawSize);
 
         Rect innerBoxRect = GenUI.ContractedBy(boxRect, OutlineThickness);
 
         Rect topRect = innerBoxRect.TopPart(0.875f);
+
         Rect bottomRect = innerBoxRect;
         bottomRect.yMin = topRect.yMax;
 
@@ -50,18 +50,38 @@ public class DataCacheDrawer_KnightAcademicProgressBar_Stage : DataCacheDrawerBa
         validTopRect.xMax -= 2f;
 
         Rect labelRect = validTopRect.TopPart(0.35f);
-        this.TextStyle = new(guiColor: AcademicColor, font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
-        OAFrame_Widgets.DrawLabel(labelRect, DrawData.IsDataValid ? DrawData.Stage.label : "---", this.TextStyle);
 
         Rect iconRect = validTopRect.BottomPart(0.2f);
-        iconRect = GenUI.ContractedBy(iconRect, 4f);
-        GUI.DrawTexture(iconRect, OARO_IconLibrary.Placeholer);
+        iconRect = iconRect.CenterSegment(0.95f);
 
         Rect descRect = validTopRect;
         descRect.yMin = labelRect.yMax;
         descRect.yMax = iconRect.yMin;
-        this.TextStyle = new(guiColor: isActive ? Color.green : Color.white, font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
-        OAFrame_Widgets.DrawLabel(descRect, DrawData.IsDataValid ? DrawData.Stage.shortDescription : "---", this.TextStyle);
+
+        bool isActive = ParentKnightAcademic is not null
+                        && ParentKnightAcademic.IsDataValid
+                        && ParentKnightAcademic.StageLevel >= DrawData.StageLevel;
+
+        if (DrawData.IsDataValid)
+        {
+            this.TextStyle = new(guiColor: AcademicColor, font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
+            OAFrame_Widgets.DrawLabel(labelRect, DrawData.Stage.label, this.TextStyle);
+
+            this.TextStyle = new(guiColor: isActive ? Color.green : Color.white, font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
+            OAFrame_Widgets.DrawLabel(descRect, DrawData.Stage.shortDescription, this.TextStyle);
+
+            GUI.DrawTexture(iconRect, isActive ? OARO_IconLibrary.OpenBookIcon : OARO_IconLibrary.ClosedBookIcon, ScaleMode.ScaleToFit);
+        }
+        else
+        {
+            this.TextStyle = new(guiColor: AcademicColor, font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
+            OAFrame_Widgets.DrawLabel(labelRect, "---", this.TextStyle);
+
+            this.TextStyle = new(font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
+            OAFrame_Widgets.DrawLabel(descRect, "---", this.TextStyle);
+
+            Widgets.DrawTextureFitted(iconRect, OARO_IconLibrary.ClosedBookIcon, 1f);
+        }
 
         DrawBottomLine(bottomRect, isActive);
     }
@@ -96,7 +116,6 @@ public class DataCacheDrawer_KnightAcademicProgressBar_Stage : DataCacheDrawerBa
                 Widgets.DrawBoxSolid(innerHorizontalLineRectL, AcademicColor);
             }
         }
-
         if (DrawData.IsDataValid && DrawData.StageLevel < DrawData.Academic.MaxStageLevel)
         {
             Rect outHorizontalLineRectR = new(innerBoxRect.xMax, 0f, inRect.xMax - innerBoxRect.xMax, 6f);

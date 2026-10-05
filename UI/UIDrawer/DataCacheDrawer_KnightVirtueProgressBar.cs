@@ -101,7 +101,7 @@ public class DataCacheDrawer_KnightVirtueProgressBar : DataCacheDrawerBase<DataC
         {
             KnightVirtueTraitDef trait = DrawData.Virtue.GetTraitOfLevel(level);
             OAFrame_Widgets.DrawTextureWithColor(traitIconInnerBoxRect, OARO_IconLibrary.Placeholer, traitColor);
-            GUI.DrawTexture(traitIconRect, OARO_IconLibrary.Placeholer, ScaleMode.ScaleToFit);
+            GUI.DrawTexture(traitIconRect, OARO_IconLibrary.AttackUpIcon, ScaleMode.ScaleToFit);
             TooltipHandler.TipRegion(traitIconInnerBoxRect, () => DrawData?.Virtue?.GetTraitOfLevel(level)?.description ?? KeyLibrary_Misc.ErrorTipWithColor, uniqueId: 324257570);
         }
         else if (DrawData.IsDataValid && level == DrawData.Virtue.Level + 1)

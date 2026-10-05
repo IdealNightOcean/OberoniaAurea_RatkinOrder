@@ -5,7 +5,7 @@ namespace OberoniaAurea.RatkinOrder.DataCache;
 
 public class DataCache_KnightAcademicWithStage : DataCache_KnightAcademic
 {
-    public List<DataCache_KnightAcademicStage> StagesDatas { get; } = [];
+    public readonly List<DataCache_KnightAcademicStage> StagesDatas = [];
 
     public static DataCache_KnightAcademicWithStage EmptyData => new(null, null);
 

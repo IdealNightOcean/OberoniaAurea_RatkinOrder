@@ -8,9 +8,9 @@ namespace OberoniaAurea.RatkinOrder.UI;
 
 public class DataCacheDrawer_SelectableList_KnightAcademicStage : DataCacheDrawer_SelectableList<DataCache_KnightAcademicStage, DataCacheDrawer_KnightAcademicProgressBar_Stage>
 {
-    private DataCache_KnightAcademic ParentAcademicData { get; set; }
+    private DataCache_KnightAcademicWithStage ParentAcademicData { get; set; }
 
-    public DataCacheDrawer_SelectableList_KnightAcademicStage(DataCacheDrawer_KnightAcademicProgressBar_Stage drawer, IList<DataCache_KnightAcademicStage> drawDatas, DataCache_KnightAcademic parentAcademicData) : base(drawer, drawDatas)
+    public DataCacheDrawer_SelectableList_KnightAcademicStage(DataCacheDrawer_KnightAcademicProgressBar_Stage drawer, IList<DataCache_KnightAcademicStage> drawDatas, DataCache_KnightAcademicWithStage parentAcademicData) : base(drawer, drawDatas)
     {
         ParentAcademicData = parentAcademicData;
         Drawer?.SetParentKnightAcademic(ParentAcademicData);
@@ -22,9 +22,18 @@ public class DataCacheDrawer_SelectableList_KnightAcademicStage : DataCacheDrawe
         Drawer?.SetParentKnightAcademic(ParentAcademicData);
     }
 
-    public void SetParentAcademicData(DataCache_KnightAcademic parentAcademicData)
+    public void SetParentAcademicData(DataCache_KnightAcademicWithStage parentAcademicData)
     {
         ParentAcademicData = parentAcademicData;
+        if (ParentAcademicData is not null)
+        {
+            ParentAcademicData.Refresh();
+            SetDrawDatas(ParentAcademicData.StagesDatas);
+        }
+        else
+        {
+            SetDrawDatas([]);
+        }
         Drawer?.SetParentKnightAcademic(ParentAcademicData);
         ResetSelection();
     }

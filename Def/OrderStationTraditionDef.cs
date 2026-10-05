@@ -20,7 +20,7 @@ public class OrderStationTraditionDef : Def
     public KnightChivalryDef Chivalry => chivalryOverride ?? relatedVirtue.chivalry;
 
     /// <summary>
-    /// 对应骑士美德（可选）
+    /// 对应骑士美德
     /// </summary>
     public KnightVirtueDef relatedVirtue;
 
