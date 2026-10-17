@@ -11,13 +11,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
-using UnityEngine.Profiling;
 using Verse;
-using static System.Net.Mime.MediaTypeNames;
+
 
 namespace OberoniaAurea.RatkinOrder;
 
-public class DataCache_ResidentKnight_Meditation: DataCacheBase
+public class DataCache_ResidentKnight_Meditation : DataCacheBase
 {
     public readonly ResidentKnight Knight;
 
@@ -89,11 +88,11 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
     {
         if (DrawData.IsDataValid)
         {
-           
+
 
         }
 
-        if(DrawExpanded)
+        if (DrawExpanded)
         {
             DrawExpandedInfo(new Vector2(position.x, position.y + BaseSize.y - OutlineThickness));
         }
@@ -105,7 +104,7 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
         Rect boxRect = new(position, BaseSize);
         Widgets.DrawBoxSolid(boxRect, OARO_ColorLibrary.MediumDarkBackground);
 
-        Rect innerRect = boxRect.ContractedBy(OutlineThickness);
+        Rect innerRect = GenUI.ContractedBy(boxRect, OutlineThickness);
 
         Rect topRect = innerRect.TopPart(0.65f);
 
@@ -140,7 +139,7 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
         TextStyle = new(GameFont.Small, TextAnchor.MiddleCenter);
         OAFrame_Widgets.DrawLabel(meditationFactorRect, knight.MeditationPoints.ToString("F0"), TextStyle);
 
-        Texture2D buttonTex = DrawExpanded ? detailButton_Down : detailButton;
+        Texture2D buttonTex = OARO_IconLibrary.AttackUpIcon;
         if (OAFrame_Widgets.DefaultTextButtonImageFitted(bottomRect, string.Empty, buttonTex, doMouseoverSound: true))
         {
             DrawExpanded = !DrawExpanded;
@@ -309,7 +308,7 @@ public partial class Window_OrderStation
             Rect summaryRect = new(position.x, position.y, Width, SummaryHeight);
             GUI.DrawTexture(summaryRect, residentKnightSummary);
 
-            Rect summaryInnerRect = summaryRect.ContractedBy(2f);
+            Rect summaryInnerRect = GenUI.ContractedBy(summaryRect, 2f);
             float summaryInnerRectX = summaryInnerRect.xMin;
             float summaryInnerRectY = summaryInnerRect.yMin;
 
@@ -579,7 +578,7 @@ public partial class Window_OrderStation
 
             Rect levelRect = new(textRect.xMax + 2f, position.y + 1f, 85f, 20f);
             GUI.DrawTexture(levelRect, BaseContent.BlackTex);
-            levelRect = levelRect.ContractedBy(2f);
+            levelRect = GenUI.ContractedBy(levelRect, 2f);
 
             float paneWidth = levelRect.width / academicDef.MaxStageLevel;
             float paneInterval = paneWidth * 0.33f;

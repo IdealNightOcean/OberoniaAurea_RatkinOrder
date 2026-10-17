@@ -25,7 +25,7 @@ public class ResidentRoleManager : IExposable
 
     public ResidentRoleManager()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(ResidentRoleManager));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(ResidentRoleManager));
         Instance = this;
 
         tickHashOffset = Rand.Range(0, int.MaxValue).HashOffset();

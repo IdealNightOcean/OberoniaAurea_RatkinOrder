@@ -24,7 +24,7 @@ public class MentorshipManager : IExposable
 
     public MentorshipManager()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(MentorshipManager));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(MentorshipManager));
         Instance = this;
 
         tickHashOffset = Rand.Range(0, int.MaxValue).HashOffset();

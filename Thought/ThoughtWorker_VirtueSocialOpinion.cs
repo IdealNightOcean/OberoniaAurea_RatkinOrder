@@ -1,8 +1,8 @@
+using OberoniaAurea.RatkinOrder.Utility;
 using RimWorld;
 using UnityEngine;
 using Verse;
 
-using OberoniaAurea.RatkinOrder.DataLibrary;using OberoniaAurea.RatkinOrder.Utility;using OberoniaAurea.RatkinOrder.UI;
 namespace OberoniaAurea.RatkinOrder;
 
 /// <summary>
@@ -20,31 +20,23 @@ public class ThoughtWorker_VirtueSocialOpinion : ThoughtWorker
     protected override ThoughtState CurrentSocialStateInternal(Pawn observer, Pawn target)
     {
         // Null reference checks
-        if (observer == null || target == null)
-        {
+        if (observer is null || target is null)
             return ThoughtState.Inactive;
-        }
 
         // Check if observer is in player faction
         if (!observer.Faction.IsPlayerSafe())
-        {
             return ThoughtState.Inactive;
-        }
 
         // Check if observer is a resident knight
-        if (!ResidentKnightsManager.Instance.IsResidentKnight(observer))
-        {
+        if (!ResidentPawnsManager.Instance.IsResidentKnight(observer))
             return ThoughtState.Inactive;
-        }
 
         // Get target's virtue value
-        float virtueValue = target.GetStatValue(OARO_ModDefOf.OARO_Stat_Virtue);
+        float virtueValue = target.GetStatValue(OARO_ModDefOf.OARO_Stat_PawnVirtue);
 
         // If virtue value is 0 or negative, no opinion modifier
         if (virtueValue <= 0f)
-        {
             return ThoughtState.Inactive;
-        }
 
         // Calculate stage index based on virtue value
         // Stage 0 = 1 virtue, Stage 1 = 2 virtue, etc.

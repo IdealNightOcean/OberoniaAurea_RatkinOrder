@@ -27,7 +27,7 @@ public class KnightPawnsManager : IExposable
 
     public KnightPawnsManager()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(KnightPawnsManager));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(KnightPawnsManager));
         Instance = this;
     }
     public static void ClearStaticCache() => Instance = null;

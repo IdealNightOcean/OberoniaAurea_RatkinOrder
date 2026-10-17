@@ -1,8 +1,6 @@
 ﻿using RimWorld;
 using UnityEngine;
 using Verse;
-
-using OberoniaAurea.RatkinOrder.DataLibrary;using OberoniaAurea.RatkinOrder.Utility;using OberoniaAurea.RatkinOrder.UI;
 namespace OberoniaAurea.RatkinOrder;
 
 public class MainTabWindow_RatkinOrder : MainTabWindow
@@ -32,7 +30,7 @@ public class MainTabWindow_RatkinOrder : MainTabWindow
     protected override void SetInitialSizeAndPosition()
     {
         Vector2 initialSize = InitialSize;
-        windowRect = new Rect((UI.screenWidth - initialSize.x) / 2f, (UI.screenHeight - initialSize.y) / 2f, initialSize.x, initialSize.y);
+        windowRect = new Rect((Verse.UI.screenWidth - initialSize.x) / 2f, (Verse.UI.screenHeight - initialSize.y) / 2f, initialSize.x, initialSize.y);
         windowRect = windowRect.Rounded();
     }
     public override void DoWindowContents(Rect inRect)

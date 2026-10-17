@@ -66,7 +66,7 @@ public class DataCacheDrawer_MentorshipStudent : DataCacheDrawerBase<DataCache_M
         }
         else
         {
-            GUI.DrawTexture(position: portraitRect, image: IconLibrary.InsertPawnIcon);
+            GUI.DrawTexture(position: portraitRect, image: IconLibrary_OAFrame.InsertPawnIcon);
 
             this.TextStyle = new(font: GameFont.Medium, anchor: TextAnchor.MiddleLeft);
             OAFrame_Widgets.DrawLabel(nameRect, "OARO_MentorshipStudent_UnkownStudent".Translate(), this.TextStyle);

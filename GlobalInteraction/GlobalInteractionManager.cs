@@ -25,7 +25,7 @@ public class GlobalInteractionManager : IExposable, IOnRatkinOrderRemoved, IOnBr
 
     public GlobalInteractionManager()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(Instance));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(Instance));
         Instance = this;
 
         simpleInteractRecord = new();

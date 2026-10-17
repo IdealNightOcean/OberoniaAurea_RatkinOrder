@@ -38,7 +38,7 @@ public class AroundKnightGroupsManager : IExposable, IOnBranchDestroyed
 
     public AroundKnightGroupsManager()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(AroundKnightGroupsManager));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(AroundKnightGroupsManager));
         Instance = this;
     }
     public static void ClearStaticCache() => Instance = null;

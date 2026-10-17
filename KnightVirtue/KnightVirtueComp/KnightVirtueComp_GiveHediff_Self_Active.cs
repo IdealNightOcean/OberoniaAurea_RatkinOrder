@@ -1,4 +1,5 @@
-﻿using OberoniaAurea_Frame;
+﻿using OberoniaAurea_Frame.Utility;
+
 namespace OberoniaAurea.RatkinOrder;
 
 public abstract class KnightVirtueComp_GiveHediff_Self_Active : KnightVirtueComp

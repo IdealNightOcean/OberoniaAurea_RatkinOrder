@@ -29,7 +29,7 @@ public class MercyQuestHandler : IExposable
 
     public MercyQuestHandler()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(MercyQuestHandler));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(MercyQuestHandler));
         Instance = this;
     }
 

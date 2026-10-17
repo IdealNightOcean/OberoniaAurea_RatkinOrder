@@ -47,7 +47,7 @@ public class OrderStationHandler : IExposable
 
     internal OrderStationHandler()
     {
-        OberoniaAurea_Frame.Utility.GamePlayUtility.ValidateSingleton(Instance, nameof(OrderStationHandler));
+        OberoniaAurea_Frame.Utility.OAFrame_GamePlayUtility.ValidateSingleton(Instance, nameof(OrderStationHandler));
         Instance = this;
         orderStationLevelCache = new SimpleValueCache<int>(cacheInterval: StationLevelRecacheInterval,
                                                         defaultValue: 0,
