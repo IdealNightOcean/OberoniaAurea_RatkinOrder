@@ -22,7 +22,6 @@ public partial class Window_OrderStation : OrderWindowBase
     private Vector2 scrollPosition_Buff;
     private Vector2 scrollPosition_Level;
     private Vector2 scrollPosition_ResidentKnight;
-    private Vector2 scrollPosition_AroundGroups;
     private Vector2 scrollPosition_PreferredBuildingsStr;
 
     private Map Map { get; }
@@ -362,75 +361,7 @@ public partial class Window_OrderStation : OrderWindowBase
     {
         aroundGroupTableDrawer.SetDrawSize(inRect.size);
         aroundGroupTableDrawer.Draw(inRect.position);
-        return;
-
-        GUI.DrawTexture(inRect, rightBackground);
-        inRect = inRect.ContractedBy(3f);
-
-        Rect titleRect = OARO_UIUtility.CenterRectOnX(inRect, inRect.y, 416f, 40f);
-
-        Text.Anchor = TextAnchor.MiddleCenter;
-        Rect reusedRect = new(titleRect.x, titleRect.y, 176f, 40f);
-        Widgets.Label(reusedRect, "OARO_StationWin_GroupInfo".Translate());
-
-        reusedRect.xMin = reusedRect.xMax;
-        reusedRect.xMax = reusedRect.xMin + 72f;
-        Widgets.Label(reusedRect, "OARO_StationWin_BusyLevel".Translate());
-
-        reusedRect.xMin = reusedRect.xMax;
-        reusedRect.xMax = reusedRect.xMin + 96f;
-        Widgets.Label(reusedRect, "OARO_StationWin_Route".Translate());
-
-        reusedRect.xMin = reusedRect.xMax;
-        reusedRect.xMax = reusedRect.xMin + 64f;
-        Widgets.Label(reusedRect, "OARO_SuccessRate".Translate());
-        Text.Anchor = TextAnchor.UpperLeft;
-
-        Rect groupRect = new(titleRect.x, titleRect.yMax, 424f, 535f);
-
-        float entryX = groupRect.x;
-        float entryY = groupRect.y;
-        float entryHeight = 107f;
-
-        Rect viewRect = groupRect;
-        viewRect.width -= 16f;
-        float entryWidth = viewRect.width;
-
-        int groupCount = aroundGroups.Count;
-        int maxCount = Mathf.Max(5, groupCount);
-        viewRect.height = maxCount * entryHeight;
-
-        Widgets.BeginScrollView(groupRect, ref scrollPosition_AroundGroups, viewRect);
-
-        for (int i = 0; i < groupCount; i++)
-        {
-            reusedRect = new(entryX, entryY, entryWidth, entryHeight);
-            entryY += entryHeight;
-        }
-
-        Text.Font = GameFont.Medium;
-        Text.Anchor = TextAnchor.MiddleCenter;
-        if (maxCount > groupCount)
-        {
-            for (int i = groupCount; i < maxCount; i++)
-            {
-                reusedRect = new(entryX, entryY, entryWidth, entryHeight);
-                entryY += entryHeight;
-
-                if ((i & 1) == 0)
-                {
-                    GUI.DrawTexture(reusedRect, rightList_Dark);
-                }
-
-                Widgets.Label(reusedRect, "OARO_StationWin_NoOtherAroundKnightGroup".Translate().Colorize(Color.gray));
-            }
-        }
-
-        Widgets.EndScrollView();
-        OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
-
-
 
     private void OnInvitationGroup(DataCache_AroundKnightGroup group)
     {

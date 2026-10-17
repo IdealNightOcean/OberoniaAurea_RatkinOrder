@@ -1,7 +1,9 @@
 using NightOcean;
+using NightOcean.Utility;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
+using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using RimWorld;
@@ -9,9 +11,229 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using UnityEngine;
+using UnityEngine.Profiling;
 using Verse;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace OberoniaAurea.RatkinOrder;
+
+public class DataCache_ResidentKnight_Meditation: DataCacheBase
+{
+    public readonly ResidentKnight Knight;
+
+    public LazyMutable<string> RoleExplanationStr { get; }
+
+    private float meditationFactor = -1f;
+    public float MeditationFactor
+    {
+        get
+        {
+            if (DataState != DataCacheState.Ready)
+                return -1f;
+
+            if (meditationFactor < 0f)
+                meditationFactor = Knight.Pawn.GetStatValue(OARO_ModDefOf.OARO_Stat_MeditationFactor);
+
+            return meditationFactor;
+        }
+    }
+
+    public DataCache_ResidentKnight_Meditation(ResidentKnight knight)
+    {
+        Knight = knight;
+
+        RoleExplanationStr = new(refreshFunc: () => Knight?.CurRole?.GetRoleDetailDesc() ?? string.Empty);
+    }
+
+    protected override DataCacheState RefreshInner()
+    {
+        if (Knight is null)
+            return DataCacheState.Empty;
+
+        meditationFactor = -1f;
+        RoleExplanationStr.MarkDirty();
+        return DataCacheState.Ready;
+    }
+}
+
+public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<DataCache_ResidentKnight_Meditation>
+{
+    public Vector2 BaseSize { get; protected set; }
+    public Vector2 ExpandedSize { get; protected set; }
+
+    public bool DrawExpanded { get; protected set; }
+
+    public void SetExpanded(bool expanded)
+    {
+        if (DrawExpanded != expanded)
+        {
+            DrawExpanded = expanded;
+            DrawSize = DrawExpanded ? ExpandedSize : BaseSize;
+        }
+    }
+
+    public override bool SetDrawSize(Vector2 size)
+    {
+        if (size.x > 1E-06f && size.y > 1E-06f)
+        {
+            BaseSize = size;
+
+            DrawSize = DrawExpanded ? ExpandedSize : BaseSize;
+            return true;
+        }
+
+        return false;
+    }
+
+    protected override void DrawInner(Vector2 position)
+    {
+        if (DrawData.IsDataValid)
+        {
+           
+
+        }
+
+        if(DrawExpanded)
+        {
+            DrawExpandedInfo(new Vector2(position.x, position.y + BaseSize.y - OutlineThickness));
+        }
+
+    }
+
+    private void DrawBaseInfo(Vector2 position)
+    {
+        Rect boxRect = new(position, BaseSize);
+        Widgets.DrawBoxSolid(boxRect, OARO_ColorLibrary.MediumDarkBackground);
+
+        Rect innerRect = boxRect.ContractedBy(OutlineThickness);
+
+        Rect topRect = innerRect.TopPart(0.65f);
+
+        Rect portraitRect = topRect.LeftPart(0.15f);
+        Rect nameRect = new(portraitRect.xMax, topRect.yMin, topRect.width * 0.2f, topRect.height);
+        Rect roleIconRect = new(nameRect.xMax, topRect.yMin, topRect.width * 0.2f, topRect.height);
+        Rect meditationFactorRect = new(roleIconRect.xMax, topRect.yMin, topRect.width * 0.225f, topRect.height);
+        Rect meditationPointsRect = new(meditationFactorRect.xMax, topRect.yMin, topRect.width * 0.225f, topRect.height);
+        Rect rankBGRect = topRect.RightPart(0.45f);
+
+        Rect bottomRect = innerRect.BottomPart(0.35f);
+        bottomRect.yMin += 1f;
+
+        ResidentKnight knight = DrawData.Knight;
+        GUI.DrawTexture(portraitRect, PortraitsCache.Get(knight.Pawn, portraitRect.size, Rot4.South));
+
+        GUI.DrawTexture(roleIconRect, knight.CurRole is null ? OARO_IconLibrary.SmallIdleIcon : knight.CurRole.iconTexture.Texture, ScaleMode.ScaleToFit);
+
+        if (Mouse.IsOver(roleIconRect))
+        {
+            Widgets.DrawHighlight(roleIconRect);
+            TooltipHandler.TipRegion(roleIconRect, () => DrawData.RoleExplanationStr.Value, uniqueId: 36431436);
+        }
+        if (Widgets.ButtonInvisible(roleIconRect))
+        {
+            RoleFloatMenu();
+        }
+
+        TextStyle = new(DrawData.MeditationFactor < 1f ? ColorLibrary.RedReadable : Color.green, GameFont.Small, TextAnchor.MiddleCenter);
+        OAFrame_Widgets.DrawLabel(meditationFactorRect, DrawData.MeditationFactor.ToStringPercent(), TextStyle);
+
+        TextStyle = new(GameFont.Small, TextAnchor.MiddleCenter);
+        OAFrame_Widgets.DrawLabel(meditationFactorRect, knight.MeditationPoints.ToString("F0"), TextStyle);
+
+        Texture2D buttonTex = DrawExpanded ? detailButton_Down : detailButton;
+        if (OAFrame_Widgets.DefaultTextButtonImageFitted(bottomRect, string.Empty, buttonTex, doMouseoverSound: true))
+        {
+            DrawExpanded = !DrawExpanded;
+        }
+
+        OAFrame_Widgets.DrawLineHorizontal(topRect.BottomLeftCorner(), topRect.width, OARO_ColorLibrary.CommonOutline, OutlineThickness);
+        OAFrame_Widgets.DrawBox(boxRect, OARO_ColorLibrary.CommonOutline, OutlineThickness);
+    }
+
+    private void DrawExpandedInfo(Vector2 position)
+    {
+        Rect boxRect = new(position.x, position.y, ExpandedSize.x, ExpandedSize.y - BaseSize.y);
+    }
+
+    private void RoleFloatMenu()
+    {
+        if (!DrawData.IsDataValid)
+            return;
+
+        ResidentKnight knight = DrawData.Knight;
+        List<FloatMenuOption> options = [];
+        int ticksGame = Find.TickManager.TicksGame;
+        if (knight.NextRoleChangeableTick > ticksGame)
+        {
+            int coolingTicksLeft = knight.NextRoleChangeableTick - ticksGame;
+            options.Add(new FloatMenuOption("WaitTime".Translate(coolingTicksLeft.ToStringTicksToPeriod()), action: null));
+        }
+        else
+        {
+            ResidentRoleManager roleManager = ResidentRoleManager.Instance;
+            foreach (ResidentKnightRoleDef roleDef in DefDatabase<ResidentKnightRoleDef>.AllDefsListForReading)
+            {
+                if (roleManager.TryGetKnightOfRole(roleDef, out ResidentKnight otherRecord))
+                {
+                    if (otherRecord.NextRoleChangeableTick > ticksGame)
+                    {
+                        int coolingTicksLeft = knight.NextRoleChangeableTick - ticksGame;
+                        options.Add(new FloatMenuOption(
+                            label: $"{roleDef.label} ({otherRecord.Pawn.NameShortColored}), " + "WaitTime".Translate(coolingTicksLeft.ToStringTicksToPeriod()),
+                            action: null));
+                    }
+                    else
+                    {
+                        options.Add(new FloatMenuOption(roleDef.label, action: () => RoleChangeConfirmDialog(roleDef, replaceCurRole: true)));
+                    }
+                }
+                else
+                {
+                    options.Add(new FloatMenuOption(roleDef.label, action: () => RoleChangeConfirmDialog(roleDef, replaceCurRole: false)));
+                }
+            }
+        }
+
+        Find.WindowStack.Add(new FloatMenu(options));
+    }
+
+    private void RoleChangeConfirmDialog(ResidentKnightRoleDef roleDef, bool replaceCurRole = true)
+    {
+        if (!DrawData.IsDataValid)
+            return;
+
+        ResidentKnight knight = DrawData.Knight;
+
+        StringBuilder sb = new(256);
+        ResidentRoleManager.Instance.TryGetKnightOfRole(roleDef, out ResidentKnight roleRecord);
+        if (roleRecord is null)
+        {
+            sb.AppendLine("OARO_StationWin_RoleChangeConfirm".Translate(knight.Pawn.Named(KeyLibrary_FormatArgName.PAWN), roleDef.Named("ROLEDEF")));
+        }
+        else
+        {
+            sb.AppendLine("OARO_StationWin_RoleChangeConfirm_Replace".Translate(
+                knight.Pawn.Named(KeyLibrary_FormatArgName.PAWN),
+                roleRecord.Pawn.Named("OTHER"),
+                roleDef.Named("ROLEDEF")));
+        }
+
+        sb.AppendLine();
+        sb.AppendLine(roleDef.GetRoleDetailDesc());
+        Dialog_NodeTreeWithRatkinOrderInfo nodeTree = OARO_UIUtility.DefaultConfirmDiaNodeTreeWithRatkinOrderInfo(
+            text: sb.ToTaggedString(),
+            knight.RatkinOrder,
+            acceptAction: delegate
+            {
+                if (ResidentRoleManager.Instance.TrySetKnightRole(knight.Pawn, roleDef, replaceCurRole: replaceCurRole))
+                {
+                    DrawData?.MarkDirty();
+                }
+            });
+        Find.WindowStack.Add(nodeTree);
+    }
+}
+
 
 public partial class Window_OrderStation
 {

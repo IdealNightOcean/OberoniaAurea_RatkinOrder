@@ -204,7 +204,7 @@ public class Window_ResidentKnight_AcademicArrange : OrderWindowBase
             default: break;
         }
 
-        OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
+        OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
     private void DrawPawnSummary(Rect inRect)
