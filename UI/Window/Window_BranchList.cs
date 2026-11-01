@@ -171,7 +171,7 @@ public class Window_BranchList : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawBranchInfo(Rect inRect, DataCache_BranchSummary branchSummary)
+    private static void DrawBranchInfo(Rect inRect, DataCache_BranchSummary branchSummary)
     {
         Branch branch = branchSummary.Branch;
         float thirdWidth = inRect.width / 3f;
@@ -193,7 +193,7 @@ public class Window_BranchList : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawBranchConstruct(Rect inRect, DataCache_BranchSummary branchSummary)
+    private static void DrawBranchConstruct(Rect inRect, DataCache_BranchSummary branchSummary)
     {
         Branch branch = branchSummary.Branch;
         BranchStoresReserveHandler.ReserveRecord primaryReserve = branch.StoresReserveHandler.PrimaryReserve;

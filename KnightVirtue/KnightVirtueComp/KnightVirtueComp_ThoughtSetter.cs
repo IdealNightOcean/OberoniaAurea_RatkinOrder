@@ -1,5 +1,6 @@
 ﻿
 using OberoniaAurea_Frame;
+using OberoniaAurea_Frame.Utility;
 namespace OberoniaAurea.RatkinOrder;
 
 public class KnightVirtueCompProperties_ThoughtSetter : KnightVirtueCompProperties

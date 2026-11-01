@@ -26,22 +26,23 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
         Rect boxRect = new(position, DrawSize);
         Widgets.DrawBoxSolid(boxRect, BackgroundColor);
 
-        Rect iconRect = new(position.x + DrawSize.x * 0.05f, 0f, DrawSize.y * 0.6f, DrawSize.y * 0.6f);
+        float iconSize = Mathf.Min(boxRect.width * 0.15f, boxRect.height * 0.6f);
+        Rect iconRect = new(boxRect.xMin + boxRect.width * 0.05f, 0f, iconSize, iconSize);
         iconRect = GenUI.CenteredOnYIn(iconRect, boxRect);
 
-        Rect squadNameRect = boxRect.RightPart(0.45f);
-        squadNameRect.xMin = iconRect.xMax + 8f;
+        Rect squadNameRect = boxRect.LeftPart(0.45f);
+        squadNameRect.xMin = iconRect.xMax + 4f;
 
         // BusyLevel：x (0.45f~0.6f)
-        Rect busyLevelRect = new(position.x + DrawSize.x * 0.45f, position.y, DrawSize.x * 0.15f, DrawSize.y);
+        Rect busyLevelRect = new(boxRect.xMin + boxRect.width * 0.45f, boxRect.yMin, boxRect.width * 0.15f, boxRect.height);
         busyLevelRect = busyLevelRect.CenterSegmentOnX(0.9f);
 
         // Route：x (0.6f~0.8f)
-        Rect routeRect = new(position.x + DrawSize.x * 0.6f, position.y, DrawSize.x * 0.2f, DrawSize.y);
+        Rect routeRect = new(boxRect.xMin + boxRect.width * 0.6f, boxRect.yMin, boxRect.width * 0.2f, boxRect.height);
         routeRect = routeRect.CenterSegment(xSplitRatio: 0.9f, ySplitRatio: 0.9f);
 
         // InvitationButton：x (0.8f~1.0f)
-        Rect buttonRect = new(position.x + DrawSize.x * 0.8f, position.y, DrawSize.x * 0.1f, DrawSize.y);
+        Rect buttonRect = new(boxRect.xMin + boxRect.width * 0.8f, boxRect.yMin, boxRect.width * 0.2f, boxRect.height);
         buttonRect = buttonRect.CenterSegmentOnX(0.9f);
 
         if (DrawData.IsDataValid)
@@ -64,6 +65,7 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
             {
                 Map map = OARO_MapUtility.GetRationalPlayerHomeMap(forQuest: true, canBeSpace: false);
                 GlobalInteractionUtility.InviteAroundKnightGroup(DrawData.Group, map);
+                OnInvitationButtonClicked.Raise(handler => handler(DrawData));
             }
 
             TooltipHandler.TipRegion(buttonRect, () => DrawData.InvisitionChanceExplaination.Value ?? string.Empty, 21345447);
@@ -89,7 +91,7 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
             OAFrame_Widgets.DrawLabel(routeRect.BottomPart(0.4f), "--", TextStyle);
 
             string buttonText = $"{"OAFrame_Invite".Translate()}\n--";
-            OARO_Widgets.DefaultTextButtonDisableable(buttonRect, buttonText, acceptance: false);
+            OARO_Widgets.DefaultTextButtonFittedDisableable(buttonRect, buttonText, acceptance: false);
             */
         }
     }
@@ -97,5 +99,6 @@ public class DataCacheDrawer_AroundKnightGroup : DataCacheDrawerBase<DataCache_A
     public void Dispose()
     {
         OnInvitationButtonClicked.Clear();
+        GC.SuppressFinalize(this);
     }
 }

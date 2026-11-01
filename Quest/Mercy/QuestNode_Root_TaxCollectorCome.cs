@@ -2,6 +2,7 @@
 using OberoniaAurea.RatkinOrder.Utility;
 using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.Utility;
 using RimWorld;
 using RimWorld.QuestGen;
 using System.Collections.Generic;
@@ -18,7 +19,7 @@ internal sealed class QuestNode_Root_TaxCollectorCome : QuestNode
     {
         return QuestGen_Get.GetMap() is not null;
     }
-    private (Faction parentFaction, Faction subFaction) GetFactions()
+    private static (Faction parentFaction, Faction subFaction) GetFactions()
     {
         Faction parentFaction = QuestGen.slate.Get<Faction>(OARO_KeyLibrary_SlateStoreAs.parentFaction);
         parentFaction ??= OberoniaAurea_Frame.Utility.OAFrame_FactionUtility.FirstAvailableFactionOf(validationParams: FactionValidationParams.NonHostileNormalFaction,

@@ -141,7 +141,7 @@ public class RatkinOrder : IExposable, ILoadReferenceable
     {
         esteemHandler.PostOrderGenerated();
         fundHandler.PostOrderGenerated();
-        reformationManager.PostOrderGenerated();
+        ReformationManager.PostOrderGenerated();
     }
 
     internal void PostLoadInit()

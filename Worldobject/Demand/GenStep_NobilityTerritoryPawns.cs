@@ -14,7 +14,7 @@ internal sealed class GenStep_NobilityTerritoryPawns : GenStep
 {
     public override int SeedPart => 233548778;
 
-    private IEnumerable<Pawn> GenerateEnemies(MapParent_NobilityTerritory nobilityTerritory)
+    private static IEnumerable<Pawn> GenerateEnemies(MapParent_NobilityTerritory nobilityTerritory)
     {
         Faction faction = nobilityTerritory.Faction;
         PawnGroupMaker groupMaker = OberoniaAurea_Frame.Utility.OAFrame_PawnGenerateUtility.GetRandomPawnGroupMakerOfFaction(faction, PawnGroupKindDefOf.Combat, predicater: (g) => !g.options.NullOrEmpty());

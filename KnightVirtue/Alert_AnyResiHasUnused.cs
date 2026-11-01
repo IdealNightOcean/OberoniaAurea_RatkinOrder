@@ -7,7 +7,7 @@ namespace OberoniaAurea.RatkinOrder;
 
 public class Alert_AnyResidentKnightHasUnusedTraitSlot : Alert
 {
-    private List<Pawn> KnightsHasUnusedTraitSlot => ResidentPawnsManager.CacheManager?.KnightsHasUnusedTraitSlot.Value;
+    private static List<Pawn> KnightsHasUnusedTraitSlot => ResidentPawnsManager.CacheManager?.KnightsHasUnusedTraitSlot.Value;
 
     public Alert_AnyResidentKnightHasUnusedTraitSlot()
     {
@@ -19,7 +19,7 @@ public class Alert_AnyResidentKnightHasUnusedTraitSlot : Alert
         AlertReport alertReport = new()
         {
             active = !KnightsHasUnusedTraitSlot.NullOrEmpty(),
-            culpritsPawns = !KnightsHasUnusedTraitSlot.NullOrEmpty() ? [.. KnightsHasUnusedTraitSlot] : null
+            culpritsPawns = !KnightsHasUnusedTraitSlot.NullOrEmpty() ? [.. global::OberoniaAurea.RatkinOrder.Alert_AnyResidentKnightHasUnusedTraitSlot.KnightsHasUnusedTraitSlot] : null
         };
 
         return alertReport;

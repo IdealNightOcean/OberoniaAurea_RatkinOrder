@@ -14,6 +14,15 @@ public class MapComponent_RatkinOrder : MapComponent, IOnBranchDestroyed
 
     public override void ExposeData() { }
 
+    /// <summary>
+    /// 地图被移除时只取消归属该地图的 AI 请求，避免误伤其他地图与存档级请求。
+    /// </summary>
+    public override void MapRemoved()
+    {
+        base.MapRemoved();
+        AIRequestManager.CancelForMap(map, "地图已移除");
+    }
+
     public void Notify_RatkinOrderRemoved(RatkinOrder order)
     {
         BranchesInRadius?.RemoveAll(b => b.RatkinOrder == order);

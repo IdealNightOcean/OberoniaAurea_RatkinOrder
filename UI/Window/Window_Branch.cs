@@ -352,7 +352,7 @@ public class Window_Branch : OrderWindowBase
         }
     }
 
-    private void StoresReservesFloatMenu(Branch branch, int index)
+    private static void StoresReservesFloatMenu(Branch branch, int index)
     {
         List<FloatMenuOption> options = new(32);
         foreach (BranchFacilityDef facilityDef in BranchUtility.GetAllStorableFacilityDefs(branch))
@@ -803,7 +803,7 @@ public class Window_Branch : OrderWindowBase
                 GUI.DrawTexture(entryRect, contractBackground);
                 entryY += (entryHeight - 2f);
                 entryRect = entryRect.ContractedBy(2f);
-                int populationLimit = populationHandler.PopulationLimitByIndex(i);
+                int populationLimit = BranchPopulationHandler.PopulationLimitByIndex(i);
                 GUI.DrawTexture(entryRect, contractShade, ScaleMode.ScaleAndCrop);
                 Widgets.Label(entryRect, "OARO_BranchWin_ContractUnlockPop".Translate(populationLimit));
             }
@@ -1526,7 +1526,7 @@ public class Window_Branch : OrderWindowBase
     /// <summary>
     /// 长298f, 宽158f
     /// </summary>
-    private Rect DrawEffectDescriptions(Vector2 position, string title, List<string> stageEffectDesc, ref Vector2 scrollPosition)
+    private static Rect DrawEffectDescriptions(Vector2 position, string title, List<string> stageEffectDesc, ref Vector2 scrollPosition)
     {
         Rect rect = new(position.x, position.y, 298f, 158f);
         Rect inRect = rect;

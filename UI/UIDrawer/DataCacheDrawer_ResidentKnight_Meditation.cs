@@ -1,5 +1,6 @@
 using NightOcean;
 using NightOcean.Utility;
+using OberoniaAurea.RatkinOrder.DataCache;
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.UI;
 using OberoniaAurea.RatkinOrder.Utility;
@@ -7,6 +8,7 @@ using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
 using OberoniaAurea_Frame.UI;
 using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,51 +18,16 @@ using Verse;
 
 namespace OberoniaAurea.RatkinOrder;
 
-public class DataCache_ResidentKnight_Meditation : DataCacheBase
-{
-    public readonly ResidentKnight Knight;
-
-    public LazyMutable<string> RoleExplanationStr { get; }
-
-    private float meditationFactor = -1f;
-    public float MeditationFactor
-    {
-        get
-        {
-            if (DataState != DataCacheState.Ready)
-                return -1f;
-
-            if (meditationFactor < 0f)
-                meditationFactor = Knight.Pawn.GetStatValue(OARO_ModDefOf.OARO_Stat_MeditationFactor);
-
-            return meditationFactor;
-        }
-    }
-
-    public DataCache_ResidentKnight_Meditation(ResidentKnight knight)
-    {
-        Knight = knight;
-
-        RoleExplanationStr = new(refreshFunc: () => Knight?.CurRole?.GetRoleDetailDesc() ?? string.Empty);
-    }
-
-    protected override DataCacheState RefreshInner()
-    {
-        if (Knight is null)
-            return DataCacheState.Empty;
-
-        meditationFactor = -1f;
-        RoleExplanationStr.MarkDirty();
-        return DataCacheState.Ready;
-    }
-}
-
 public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<DataCache_ResidentKnight_Meditation>
 {
     public Vector2 BaseSize { get; protected set; }
     public Vector2 ExpandedSize { get; protected set; }
 
+    private Vector2 scrollbar_Star;
+
     public bool DrawExpanded { get; protected set; }
+
+    public readonly EventDispatcher<Action<DataCache_ResidentKnight_Meditation>> OnDismissButtonClicked = new();
 
     public void SetExpanded(bool expanded)
     {
@@ -76,7 +43,7 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
         if (size.x > 1E-06f && size.y > 1E-06f)
         {
             BaseSize = size;
-
+            ExpandedSize = new Vector2(size.x, size.y * 4.5f);
             DrawSize = DrawExpanded ? ExpandedSize : BaseSize;
             return true;
         }
@@ -88,8 +55,7 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
     {
         if (DrawData.IsDataValid)
         {
-
-
+            DrawBaseInfo(position);
         }
 
         if (DrawExpanded)
@@ -133,11 +99,11 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
             RoleFloatMenu();
         }
 
-        TextStyle = new(DrawData.MeditationFactor < 1f ? ColorLibrary.RedReadable : Color.green, GameFont.Small, TextAnchor.MiddleCenter);
+        TextStyle = new(DrawData.MeditationFactor < 1f ? ColorLibrary.RedReadable : Color.green, GameFont.Medium, TextAnchor.MiddleCenter);
         OAFrame_Widgets.DrawLabel(meditationFactorRect, DrawData.MeditationFactor.ToStringPercent(), TextStyle);
 
-        TextStyle = new(GameFont.Small, TextAnchor.MiddleCenter);
-        OAFrame_Widgets.DrawLabel(meditationFactorRect, knight.MeditationPoints.ToString("F0"), TextStyle);
+        TextStyle = new(GameFont.Medium, TextAnchor.MiddleCenter);
+        OAFrame_Widgets.DrawLabel(meditationPointsRect, knight.MeditationPoints.ToString("F0"), TextStyle);
 
         Texture2D buttonTex = OARO_IconLibrary.AttackUpIcon;
         if (OAFrame_Widgets.DefaultTextButtonImageFitted(bottomRect, string.Empty, buttonTex, doMouseoverSound: true))
@@ -152,6 +118,116 @@ public class DataCacheDrawer_ResidentKnight_Meditation : DataCacheDrawerBase<Dat
     private void DrawExpandedInfo(Vector2 position)
     {
         Rect boxRect = new(position.x, position.y, ExpandedSize.x, ExpandedSize.y - BaseSize.y);
+
+        Rect innerBoxRect = GenUI.ContractedBy(boxRect, OutlineThickness);
+
+        float rowHeight = innerBoxRect.height / 7f;
+        ResidentKnight knight = DrawData.Knight;
+
+        Rect leftRowRect = new(innerBoxRect.xMin + 0.1f * innerBoxRect.width, innerBoxRect.y, innerBoxRect.width * 0.4f, rowHeight);
+        Rect rightRowRect = new(innerBoxRect.xMin + 0.6f * innerBoxRect.width, leftRowRect.yMax, innerBoxRect.width * 0.4f, rowHeight);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(leftRowRect, "OARO_StationWin_AttachToBranch".Translate(), TextStyle);
+        this.TextStyle = new(guiColor: knight.Branch.Color, font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(rightRowRect, knight.Branch.Name, TextStyle);
+
+        leftRowRect = leftRowRect.OffsetVertical(rowHeight);
+        rightRowRect = rightRowRect.OffsetVertical(rowHeight);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(leftRowRect, "OARO_StationWin_KnightChivalry".Translate(), TextStyle);
+        OAFrame_Widgets.DrawLabel(leftRowRect, knight.Chivalry.LabelCap, TextStyle);
+
+        leftRowRect = leftRowRect.OffsetVertical(rowHeight);
+        rightRowRect = rightRowRect.OffsetVertical(rowHeight);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(leftRowRect, "OARO_StationWin_KnightResonateChivalries".Translate(), TextStyle);
+        OAFrame_Widgets.DrawLabel(leftRowRect, DrawData.ResonateChivalriesStr.Value, TextStyle);
+
+
+        leftRowRect = leftRowRect.OffsetVertical(rowHeight);
+        rightRowRect = rightRowRect.OffsetVertical(rowHeight);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(leftRowRect, "OARO_StationWin_KnightRank".Translate(), TextStyle);
+        this.TextStyle = new(guiColor: knight.CurRank.GetColor(), font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(rightRowRect, $"OARO_ResidentKnightRank_{knight.CurRank}Knight".Translate(), TextStyle);
+
+        Rect rankButtonRect = new(rightRowRect.xMin + rightRowRect.width * 0.5f, rightRowRect.y, rightRowRect.width * 0.375f, rightRowRect.height);
+        if (OARO_Widgets.DefaultTextButtonFittedDisableable(
+            butRect: rankButtonRect,
+            text: "OARO_StationWin_UpgradeRank".Translate(),
+            acceptance: DrawData.RankUpgradeAcceptance,
+            doMouseoverSound: true))
+        {
+            Window_ResidentKnight_RankUpgrade rankUpgradeWin = new(knight, OrderStationHandler.Instance.OrderStationMap);
+            rankUpgradeWin.PostAcceptAction += DrawData.MarkDirty;
+            Find.WindowStack.Add(rankUpgradeWin);
+        }
+
+        leftRowRect = leftRowRect.OffsetVertical(rowHeight);
+        rightRowRect = rightRowRect.OffsetVertical(rowHeight);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+        OAFrame_Widgets.DrawLabel(leftRowRect, "OARO_StationWin_PreferredFurniture".Translate(), TextStyle);
+        float starSize = Mathf.Min(rightRowRect.width / 6f, rightRowRect.height);
+        OARO_UIUtility.DrawStarGroup(rightRowRect, new Vector2(starSize, starSize), 2f, DrawData.PreferredFurnitureCount.Value.Item1, DrawData.PreferredFurnitureCount.Value.Item2, ref scrollbar_Star);
+        TooltipHandler.TipRegion(rightRowRect, () => DrawData?.PreferredFurnitureExplanation.Value ?? string.Empty, uniqueId: 6772910);
+
+        leftRowRect = leftRowRect.OffsetVertical(rowHeight * 2f);
+        rightRowRect = rightRowRect.OffsetVertical(rowHeight * 2f);
+        this.TextStyle = new(font: GameFont.Small, anchor: TextAnchor.MiddleLeft);
+
+        TaggedString resignationDayStr = "OARO_StationWin_ResignationDay".Translate(GenDate.DateFullStringAt(
+            absTicks: GenDate.TickGameToAbs(knight.ResignationTick),
+            location: Find.WorldGrid.LongLatOf(OrderStationHandler.Instance.OrderStationMap.Tile)));
+        OAFrame_Widgets.DrawLabel(leftRowRect, resignationDayStr, TextStyle);
+
+        Rect resignationDayButtonRect = new(rightRowRect.xMin + rightRowRect.width * 0.5f, rightRowRect.y, rightRowRect.width * 0.375f, rightRowRect.height);
+        if (OARO_Widgets.DefaultTextButtonFittedDisableable(
+            butRect: rankButtonRect,
+            text: "OARO_StationWin_PostponeResignation".Translate(),
+            acceptance: DrawData.RankUpgradeAcceptance,
+            doMouseoverSound: true))
+        {
+            DrawData.RankUpgradeAcceptance = null;
+            AcceptanceReport acceptance = DrawData.RankUpgradeAcceptance;
+            if (acceptance)
+            {
+                Dialog_NodeTreeWithRatkinOrderInfo nodeTree = OARO_UIUtility.DefaultConfirmDiaNodeTreeWithRatkinOrderInfo(
+                    text: "OARO_StationWin_PostponeResignationConfirm".Translate(knight.Pawn.Named(KeyLibrary_FormatArgName.PAWN), knight.RatkinOrder.NameColored.Named(OARO_KeyLibrary_FormatArgName.OrderName)),
+                    ratkinOrder: knight.RatkinOrder,
+                    acceptAction: delegate
+                    {
+                        GlobalInteractionUtility.PostponeResidentKnightkResignation(knight, OARO_MapUtility.GetRationalPlayerHomeMap(forQuest: false));
+                        DrawData.MarkDirty();
+                    });
+                Find.WindowStack.Add(nodeTree);
+            }
+            else
+            {
+                Messages.Message(
+                    text: "OARO_CanNotPostponeResidentKnightkResignationWithReason".Translate(acceptance.Reason.Named(KeyLibrary_FormatArgName.Reason)),
+                    def: MessageTypeDefOf.RejectInput,
+                    historical: false);
+                DrawData.MarkDirty();
+            }
+        }
+        Rect dismissButtonRect = new(rightRowRect.xMin + rightRowRect.width * 0.5f, rightRowRect.y, rightRowRect.width * 0.375f, rightRowRect.height);
+        if (OARO_Widgets.DefaultTextButtonFitted(
+            butRect: dismissButtonRect,
+            text: "OARO_StationWin_DismissalKnight".Translate(),
+            doMouseoverSound: true))
+        {
+            Dialog_NodeTreeWithRatkinOrderInfo nodeTree = OARO_UIUtility.DefaultConfirmDiaNodeTreeWithRatkinOrderInfo(
+                              text: "OARO_StationWin_DismissalKnightConfirm".Translate(knight.Pawn.Named(KeyLibrary_FormatArgName.PAWN)),
+                              ratkinOrder: knight.RatkinOrder,
+                              acceptAction: delegate
+                              {
+                                  ResidentPawnsManager.Instance.DeregisterKnight(knight.Pawn, ResidentKnightRemovalReason.Player);
+                                  OnDismissButtonClicked.Raise(handler => handler(DrawData));
+                              });
+            Find.WindowStack.Add(nodeTree);
+        }
+
+        OAFrame_Widgets.DrawBox(boxRect, OARO_ColorLibrary.CommonOutline, OutlineThickness);
     }
 
     private void RoleFloatMenu()
@@ -569,7 +645,7 @@ public partial class Window_OrderStation
             return inRect.yMax;
         }
 
-        private void DrawGeneralAcademic(Vector2 position, KnightAcademicDef academicDef, int academicLevel)
+        private static void DrawGeneralAcademic(Vector2 position, KnightAcademicDef academicDef, int academicLevel)
         {
             Text.Font = GameFont.Tiny;
             Text.Anchor = TextAnchor.MiddleLeft;

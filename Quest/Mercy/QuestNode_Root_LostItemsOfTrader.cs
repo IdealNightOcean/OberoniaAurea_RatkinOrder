@@ -72,7 +72,7 @@ public class QuestNode_Root_LostItemsOfTrader : QuestNode
         }
     }
 
-    private void NoFurtherAction()
+    private static void NoFurtherAction()
     {
         Quest quest = QuestGen.quest;
         quest.Delay(

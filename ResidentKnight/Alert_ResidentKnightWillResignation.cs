@@ -8,7 +8,7 @@ namespace OberoniaAurea.RatkinOrder;
 
 public class Alert_ResidentKnightWillResignation : Alert_Critical
 {
-    private List<Pawn> KnightsApproachingResignation => ResidentPawnsManager.CacheManager?.KnightsApproachingResignation.Value;
+    private static List<Pawn> KnightsApproachingResignation => ResidentPawnsManager.CacheManager?.KnightsApproachingResignation.Value;
 
     protected override Color BGColor => KnightsApproachingResignation.Count > 0 ? BGColor : Color.clear;
 
@@ -22,7 +22,7 @@ public class Alert_ResidentKnightWillResignation : Alert_Critical
         AlertReport alertReport = new()
         {
             active = !KnightsApproachingResignation.NullOrEmpty(),
-            culpritsPawns = !KnightsApproachingResignation.NullOrEmpty() ? [.. KnightsApproachingResignation] : null
+            culpritsPawns = !KnightsApproachingResignation.NullOrEmpty() ? [.. global::OberoniaAurea.RatkinOrder.Alert_ResidentKnightWillResignation.KnightsApproachingResignation] : null
         };
 
         return alertReport;

@@ -51,7 +51,7 @@ public class BranchBuildingDefSummaryUICache
         return silverCostExplanation;
     }
 
-    private string JointEffectDesc(List<string> effectDesc)
+    private static string JointEffectDesc(List<string> effectDesc)
     {
         if (effectDesc.NullOrEmpty())
         {

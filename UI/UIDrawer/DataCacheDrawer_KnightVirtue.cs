@@ -103,7 +103,7 @@ public class DataCacheDrawer_KnightVirtue : DataCacheDrawerBase<DataCache_Knight
             else
             {
                 Rect traitInfoButRect = traitInfoRect.CenterSegment(0.6f, 0.6f);
-                if (OARO_Widgets.DefaultTextButton(traitInfoButRect, "OARO_KnightVirtue_SelectTrait".Translate()))
+                if (OARO_Widgets.DefaultTextButtonFitted(traitInfoButRect, "OARO_KnightVirtue_SelectTrait".Translate()))
                 {
                     Window_VirtueTraitSelection traitSelectionWin = new(DrawData, level);
                     Find.WindowStack.Add(traitSelectionWin);

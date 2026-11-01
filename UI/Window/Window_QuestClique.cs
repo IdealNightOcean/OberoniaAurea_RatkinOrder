@@ -330,7 +330,7 @@ public class Window_QuestClique : OrderWindowBase
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawActiveClique(Rect inRect, QuestClique clique)
+    private static void DrawActiveClique(Rect inRect, QuestClique clique)
     {
         float inRectX = inRect.xMin;
         float inRectY = inRect.yMin;

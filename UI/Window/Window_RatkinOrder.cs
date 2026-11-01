@@ -862,7 +862,7 @@ public class Window_RatkinOrder : MainTabWindow
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawStoresReserveRect(Rect inRect, Branch branch, BranchStoresReserveHandler.ReserveRecord reserveRecord)
+    private static void DrawStoresReserveRect(Rect inRect, Branch branch, BranchStoresReserveHandler.ReserveRecord reserveRecord)
     {
         GUI.DrawTexture(inRect, rightUpFrame);
 
@@ -902,7 +902,7 @@ public class Window_RatkinOrder : MainTabWindow
         OberoniaAurea_Frame.UI.OAFrame_UIUtility.ResetTextStyleToDefault();
     }
 
-    private void DrawReformation(Rect inRect)
+    private static void DrawReformation(Rect inRect)
     {
         Text.Font = GameFont.Medium;
         Text.Anchor = TextAnchor.MiddleCenter;

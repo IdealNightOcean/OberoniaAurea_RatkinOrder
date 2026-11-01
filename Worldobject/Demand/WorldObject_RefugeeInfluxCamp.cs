@@ -603,7 +603,7 @@ public class WorldObject_RefugeeInfluxCamp : WorldObject_CriticalBranchDemand
         base.Destroy();
     }
 
-    private void CaravanDistribute(Caravan caravan, float needNutrition)
+    private static void CaravanDistribute(Caravan caravan, float needNutrition)
     {
         float foodNutrition = 0f;
         List<Thing> takeThings = CaravanInventoryUtility.TakeThings(caravan, delegate (Thing t)
@@ -628,7 +628,7 @@ public class WorldObject_RefugeeInfluxCamp : WorldObject_CriticalBranchDemand
         }
     }
 
-    private bool HasEnoghtFood(Caravan caravan, float needNutrition)
+    private static bool HasEnoghtFood(Caravan caravan, float needNutrition)
     {
         float foodNutrition = 0f;
         List<Thing> items = CaravanInventoryUtility.AllInventoryItems(caravan);

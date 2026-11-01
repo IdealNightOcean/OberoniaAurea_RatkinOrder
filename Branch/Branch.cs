@@ -567,12 +567,12 @@ public class Branch : IExposable, ILoadReferenceable
 
         medalHandler.PostBranchGenerated();
         facilityHandler.PostBranchGenerated();
-        buildingHandler.PostBranchGenerated();
+        BranchBuildingHandler.PostBranchGenerated();
 
         populationHandler.PostBranchGenerated();
         squad.PostBranchGenerated();
 
-        residentHandler.PostBranchGenerated();
+        BranchResidentHandler.PostBranchGenerated();
 
         taskHandler.FocusedTaskChivalry = medalHandler.PrimaryChivalry;
         supply = Rand.Range(0.4f, 0.8f);
@@ -593,7 +593,7 @@ public class Branch : IExposable, ILoadReferenceable
         residentHandler.PostLoadInit();
         storesReserveHandler.PostLoadInit();
 
-        traditionHandler.PostLoadInit();
+        BranchTraditionHandler.PostLoadInit();
     }
 
     public string GetUniqueLoadID() => $"{nameof(Branch)}_{loadID}";

@@ -20,12 +20,12 @@
 
   <!-- 引用暂未迁移：0Harmony、Assembly-CSharp、NightOcean、UnityEngine.* 等待后续处理 -->
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
-    <OutputPath>Release\</OutputPath>
+	 <OutputPath>bin\Debug\</OutputPath>
   </PropertyGroup>
 
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
-    <GenerateDocumentationFile>False</GenerateDocumentationFile>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <DocumentationFile>bin\Release\OberoniaAurea_Frame.xml</DocumentationFile>
     <!-- 使用Path.GetFullPath求值，避免MSBuild直接解析[]为通配符 -->
     <OutputPath>$([System.IO.Path]::GetFullPath($(RimWorldModAssemblyDir)))</OutputPath>

@@ -34,6 +34,8 @@ public class GameComponent_RatkinOrder : GameComponent
 
     [Unsaved] private ValueCacheManager valueCacheManager;
 
+    [Unsaved] private Map lastObservedMap;
+
 
     /// <summary>
     /// 全局对话行为管理
@@ -78,6 +80,12 @@ public class GameComponent_RatkinOrder : GameComponent
 
     public override void ExposeData()
     {
+        // 存档开始、读档开始时，废弃所有在途 AI 请求，避免迟到的结果污染新状态。
+        if (Scribe.mode == LoadSaveMode.Saving || Scribe.mode == LoadSaveMode.LoadingVars)
+        {
+            AIRequestManager.CancelAll("存档或读档");
+        }
+
         base.ExposeData();
 
         Scribe_Values.Look(ref InitOrderRelationship, nameof(InitOrderRelationship));
@@ -114,6 +122,22 @@ public class GameComponent_RatkinOrder : GameComponent
         EnsureComponentsInit();
         globalInteractionManager.EnsureComponentsInit();
         globalInteractionManager.Notify_GameStart();
+    }
+
+    /// <summary>
+    /// 每帧在主线程执行：清空 AI 请求的主线程投递队列，并在地图切换时批量取消在途请求。
+    /// </summary>
+    public override void GameComponentUpdate()
+    {
+        AIRequestManager.DrainMainThreadActions();
+
+        Map currentMap = Find.CurrentMap;
+        if (lastObservedMap is not null && !ReferenceEquals(lastObservedMap, currentMap))
+        {
+            // 只取消离开的那张地图的请求，其他地图与存档级请求不受影响。
+            AIRequestManager.CancelForMap(lastObservedMap, "退出当前地图");
+        }
+        lastObservedMap = currentMap;
     }
 
     public override void GameComponentTick()

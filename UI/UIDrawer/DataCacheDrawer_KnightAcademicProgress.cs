@@ -113,7 +113,7 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
                     textStyle: this.TextStyle);
                 TooltipHandler.TipRegion(unlockPointRect, () => DrawData.UpgradePointsCostExplanation.Value ?? string.Empty, 325832412);
 
-                if (OARO_Widgets.DefaultTextButtonDisableable(unlockButtonRect, "OARO_Unlock".Translate(), DrawData.CanActiveBySelf))
+                if (OARO_Widgets.DefaultTextButtonFittedDisableable(unlockButtonRect, "OARO_Unlock".Translate(), DrawData.CanActiveBySelf))
                 {
                     AcceptanceReport acceptance = DrawData.Knight.AcademicHandler.CanUpgradeAcademic(academicDef: DrawData.Academic,
                                                                                                      directly: false,
@@ -135,7 +135,7 @@ public class DataCacheDrawer_KnightAcademicProgress : DataCacheDrawerBase<DataCa
                 {
                     Text.Font = GameFont.Tiny;
                     Rect devButtonRect = new(unlockButtonRect.xMax + 20f, unlockButtonRect.yMax - 20f, 40f, 20f);
-                    if (OARO_Widgets.DefaultTextButton(devButtonRect, "Dev：直接激活"))
+                    if (OARO_Widgets.DefaultTextButtonFitted(devButtonRect, "Dev：直接激活"))
                     {
                         DrawData.Knight.AcademicHandler.UpgradeAcademic(DrawData.Academic, directly: true);
                     }

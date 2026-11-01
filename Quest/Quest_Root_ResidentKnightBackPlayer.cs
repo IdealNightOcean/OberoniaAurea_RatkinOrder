@@ -1,7 +1,7 @@
 ﻿using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.Utility;
-using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.Utility;
 using RimWorld;
 using RimWorld.Planet;
 using RimWorld.QuestGen;
@@ -189,7 +189,7 @@ internal sealed class QuestPart_ResidentKnightBackPlayer : QuestPartActivable
         return pawns?.Contains(p) ?? false;
     }
 
-    private string ResidentKnightAcademic(Pawn pawn)
+    private static string ResidentKnightAcademic(Pawn pawn)
     {
         if (!ResidentPawnsManager.Instance.TryGetKnightRecord(pawn, out ResidentKnight record))
         {

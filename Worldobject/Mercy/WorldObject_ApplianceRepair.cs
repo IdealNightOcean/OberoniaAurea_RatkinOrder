@@ -156,7 +156,7 @@ public sealed class WorldObject_ApplianceRepair : WorldObject_InteractWithFixedC
         base.StartWork(caravan);
     }
 
-    private float GetReasonFindChance(IEnumerable<Pawn> pawns)
+    private static float GetReasonFindChance(IEnumerable<Pawn> pawns)
     {
         int maxSuccessChance = OberoniaAurea_Frame.Utility.OAFrame_PawnUtility.GetMaxSkillLevelOfPawns(pawns, SkillDefOf.Construction);
         return 0.25f + 0.05f * maxSuccessChance;

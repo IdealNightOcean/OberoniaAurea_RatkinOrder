@@ -39,6 +39,10 @@ public partial class Window_OrderStation : OrderWindowBase
     private PaddedList<DataCache_AroundKnightGroup> aroundGroups;
     private UIDrawer_AroundKnightGroupTable aroundGroupTableDrawer;
 
+    private List<DataCache_ResidentKnight_Meditation> knightsWithMeditation;
+
+    private DataCacheDrawer_ResidentKnightTable_Meditation residentKnightTableDrawer_Meditation;
+
     public Window_OrderStation(Map map) : base()
     {
         Map = map;
@@ -62,10 +66,17 @@ public partial class Window_OrderStation : OrderWindowBase
             ResidentKnightDrawers.Add(new ResidentKnightEntryDrawer(this, record, Map));
         }
 
+        knightsWithMeditation = new(ResidentPawnsManager.Instance.ResidentKnights.Count);
+        foreach (ResidentKnight record in ResidentPawnsManager.Instance.ResidentKnights)
+        {
+            knightsWithMeditation.Add(new DataCache_ResidentKnight_Meditation(record));
+        }
+
+        residentKnightTableDrawer_Meditation = new DataCacheDrawer_ResidentKnightTable_Meditation(knightsWithMeditation);
+
         aroundGroups = new(minCount: 5, fillValueFactory: () => DataCache_AroundKnightGroup.EmptyData);
         aroundGroups.AddRange(AroundKnightGroupsManager.AroundKnightGroups.Select(group => new DataCache_AroundKnightGroup(group)));
         aroundGroupTableDrawer = new UIDrawer_AroundKnightGroupTable(aroundGroups);
-
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -95,7 +106,12 @@ public partial class Window_OrderStation : OrderWindowBase
 
         //左侧主要区域（角色框）
         Rect leftRect = new(reusedRect.xMin - (19f + 442f), infoRectY, 442f, infoRectHeight);
-        DrawResidentKnights(leftRect);
+        residentKnightTableDrawer_Meditation.SetDrawSizeAspectFit(leftRect.size);
+        residentKnightTableDrawer_Meditation.Draw(leftRect.position);
+
+
+        //DrawResidentKnights(leftRect);
+
         ////左侧上部角色框标题
         reusedRect = OARO_UIUtility.CenterRectOnX(leftRect, infoRectY - (36f + 32f), 128f, 32f);
         Text.Anchor = TextAnchor.MiddleCenter;
@@ -363,30 +379,16 @@ public partial class Window_OrderStation : OrderWindowBase
         aroundGroupTableDrawer.Draw(inRect.position);
     }
 
-    private void OnInvitationGroup(DataCache_AroundKnightGroup group)
-    {
-        bool contains = AroundKnightGroupsManager.AroundKnightGroups.Contains(group.Group);
-        bool cacheContains = aroundGroups.Contains(group);
-        if (contains == cacheContains)
-            return;
-
-        if (contains && !cacheContains)
-            aroundGroups.Add(group);
-        else
-            aroundGroups.Remove(group);
-    }
-
     private void ClearShowDetailDrawer()
     {
         ShowDetailDrawer?.ClearCache();
         ShowDetailDrawer = null;
     }
+
     private void OnShowDrawerDetailChanged(ResidentKnightEntryDrawer drawer)
     {
         if (drawer is null)
-        {
             return;
-        }
 
         if (drawer == ShowDetailDrawer)
         {

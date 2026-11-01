@@ -1,7 +1,7 @@
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.Utility;
-using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.Utility;
 using RimWorld;
 using System.Linq;
 using System.Text;
@@ -97,7 +97,7 @@ public class BranchResident_ResidentKnight_VirtueTrain : BranchResident_Resident
             relatedLetterType: OrderLetter.RelatedLetterType.Positive);
     }
 
-    private void FailureOutcome(ResidentKnight residentKnight, string extraText)
+    private static void FailureOutcome(ResidentKnight residentKnight, string extraText)
     {
         //目前先不设计失败的具体后果，后续可以考虑增加一些负面效果
     }

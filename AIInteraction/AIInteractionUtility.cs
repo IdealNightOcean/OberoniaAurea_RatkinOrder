@@ -2,8 +2,10 @@
 using OberoniaAurea.RatkinOrder.DataLibrary;
 using OberoniaAurea.RatkinOrder.Utility;
 using RimWorld;
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Verse;
 
@@ -11,11 +13,15 @@ namespace OberoniaAurea.RatkinOrder;
 
 public static class AIInteractionUtility
 {
-    public static async Task ReplaceMercyQuestTalkText(Quest quest, MercyQuestDef mercyQuestDef)
+    /// <summary>
+    /// 使用 AI 替换善行求助任务的对话文本，结果在主线程应用，请求失效时直接丢弃。
+    /// </summary>
+    public static async Task ReplaceMercyQuestTalkText(Quest quest, MercyQuestDef mercyQuestDef, CancellationToken cancellationToken)
     {
         if (quest is null || mercyQuestDef is null)
             return;
-        if (AIInteractionHandler.Instance is null)
+        AIInteractionHandler handler = AIInteractionHandler.Instance;
+        if (handler is null)
             return;
 
         QuestPart_LordJob_HelpSeeker helpSeekerPart = quest.PartsListForReading.OfType<QuestPart_LordJob_HelpSeeker>().FirstOrFallback(fallback: null);
@@ -26,25 +32,27 @@ public static class AIInteractionUtility
         if (mercyQuestTalkPrompts.NullOrEmpty())
             return;
 
-        ServerResponse serverResponse = await AIInteractionHandler.Instance.TryGetStreamChatCompletionsAsync(mercyQuestTalkPrompts);
-        if (!serverResponse.IsUsable)
-            return;
-
-        QuestState? questState = helpSeekerPart?.quest?.State;
-        if (questState == QuestState.Ongoing || questState == QuestState.NotYetAccepted)
+        ServerResponse serverResponse = await handler.TryGetStreamChatCompletionsAsync(mercyQuestTalkPrompts, cancellationToken).ConfigureAwait(false);
+        PostResultToMainThread(handler, serverResponse, cancellationToken, delegate
         {
-            Log.Message("[OARO] 已使用AI生成善行求助对话");
-            helpSeekerPart.SetRawTalkText(serverResponse.Content);
-        }
-
-        Log.Message("[OARO] 异步任务完成");
+            QuestState? questState = helpSeekerPart.quest?.State;
+            if (questState == QuestState.Ongoing || questState == QuestState.NotYetAccepted)
+            {
+                Log.Message("[OARO] 已使用AI生成善行求助对话");
+                helpSeekerPart.SetRawTalkText(serverResponse.Content);
+            }
+        });
     }
 
-    public static async Task SendIncidentConcernLetter(Branch branch, IncidentDef incidentDef, IncidentParms parms)
+    /// <summary>
+    /// 使用 AI 生成友好分部对事件的慰问信，结果在主线程应用，请求失效时直接丢弃。
+    /// </summary>
+    public static async Task SendIncidentConcernLetter(Branch branch, IncidentDef incidentDef, IncidentParms parms, CancellationToken cancellationToken)
     {
         if (!branch.IsValid() || incidentDef is null || parms is null)
             return;
-        if (AIInteractionHandler.Instance is null)
+        AIInteractionHandler handler = AIInteractionHandler.Instance;
+        if (handler is null)
             return;
 
         int delayDays = Rand.Range(1, 3);
@@ -52,12 +60,12 @@ public static class AIInteractionUtility
         if (incidentConcernPrompts.NullOrEmpty())
             return;
 
-        ServerResponse serverResponse = await AIInteractionHandler.Instance.TryGetStreamChatCompletionsAsync(incidentConcernPrompts);
-        if (!serverResponse.IsUsable)
-            return;
-
-        if (branch.IsValid())
+        ServerResponse serverResponse = await handler.TryGetStreamChatCompletionsAsync(incidentConcernPrompts, cancellationToken).ConfigureAwait(false);
+        PostResultToMainThread(handler, serverResponse, cancellationToken, delegate
         {
+            if (!branch.IsValid())
+                return;
+
             Log.Message("[OARO] 已使用AI生成来自友好分部的慰问");
             OrderLetterUtility.ReceiveLetter(
                 label: "OARO_LetterLabel_IncidentConcern".Translate(branch.Name.Named(OARO_KeyLibrary_FormatArgName.BranchName)),
@@ -69,16 +77,18 @@ public static class AIInteractionUtility
                 delayDays: delayDays,
                 relatedLetterType: OrderLetter.RelatedLetterType.Positive
                 );
-        }
-
-        Log.Message("[OARO] 异步任务完成");
+        });
     }
 
-    public static async Task SendMercyQuestAdmireLetter(Branch branch, Quest quest, MercyQuestDef mercyQuestDef)
+    /// <summary>
+    /// 使用 AI 生成随机分部对善行任务的赞赏信，结果在主线程应用，请求失效时直接丢弃。
+    /// </summary>
+    public static async Task SendMercyQuestAdmireLetter(Branch branch, Quest quest, MercyQuestDef mercyQuestDef, CancellationToken cancellationToken)
     {
         if (branch is null || quest is null || mercyQuestDef is null)
             return;
-        if (AIInteractionHandler.Instance is null)
+        AIInteractionHandler handler = AIInteractionHandler.Instance;
+        if (handler is null)
             return;
 
         int delayDays = Rand.Range(1, 5);
@@ -86,12 +96,12 @@ public static class AIInteractionUtility
         if (mercyQuestAdmirePrompts.NullOrEmpty())
             return;
 
-        ServerResponse serverResponse = await AIInteractionHandler.Instance.TryGetStreamChatCompletionsAsync(mercyQuestAdmirePrompts);
-        if (!serverResponse.IsUsable)
-            return;
-
-        if (branch.IsValid())
+        ServerResponse serverResponse = await handler.TryGetStreamChatCompletionsAsync(mercyQuestAdmirePrompts, cancellationToken).ConfigureAwait(false);
+        PostResultToMainThread(handler, serverResponse, cancellationToken, delegate
         {
+            if (!branch.IsValid())
+                return;
+
             Log.Message("[OARO] 已使用AI生成来自随机分部的善行赞赏");
             OrderLetter_SimpleAttachments orderLetter = (OrderLetter_SimpleAttachments)OrderLetterUtility.MakeOrderLetter(
                 label: "OARO_LetterLabel_MercyQuestAdmire".Translate(branch.Name.Named(OARO_KeyLibrary_FormatArgName.BranchName)),
@@ -104,8 +114,26 @@ public static class AIInteractionUtility
             OrderRecommendation orderRecommendation = RecommendationUtility.MakeRecommendationForPlayer(count: 1);
             orderLetter.AddAttachment(orderRecommendation);
             OrderLetterBox.Instance.ReceiveLetter(orderLetter, delayDays: delayDays);
-        }
+        });
+    }
 
-        Log.Message("[OARO] 异步任务完成");
+    /// <summary>
+    /// 将 AI 结果投递回主线程；已取消、游戏已切换或结果不可用时直接丢弃。
+    /// </summary>
+    private static void PostResultToMainThread(AIInteractionHandler handler, ServerResponse serverResponse, CancellationToken cancellationToken, Action applyResult)
+    {
+        AIRequestManager.PostToMainThread(delegate
+        {
+            if (cancellationToken.IsCancellationRequested)
+                return;
+            if (!handler.CurGameValid)
+                return;
+
+            handler.RecordTokenUsage(serverResponse);
+            if (!serverResponse.IsUsable)
+                return;
+
+            applyResult();
+        });
     }
 }

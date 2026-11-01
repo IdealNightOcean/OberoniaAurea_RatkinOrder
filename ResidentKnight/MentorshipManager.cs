@@ -212,7 +212,7 @@ public class MentorshipManager : IExposable
     /// <summary>
     /// 尝试通过授导获取美德
     /// </summary>
-    private void TryAcquireVirtueFromMentorship(ResidentKnight teacher, ResidentKnight student)
+    private static void TryAcquireVirtueFromMentorship(ResidentKnight teacher, ResidentKnight student)
     {
         if (teacher is null || student is null)
             return;

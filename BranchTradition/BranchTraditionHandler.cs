@@ -64,7 +64,7 @@ public class BranchTraditionHandler : IExposable
         Scribe_Collections.Look(ref traditions, nameof(traditions), LookMode.Deep);
     }
 
-    internal void PostLoadInit() { }
+    internal static void PostLoadInit() { }
 
 
     public bool HasTradition(BranchTraditionDef traditionDef)

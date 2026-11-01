@@ -52,7 +52,7 @@ public class BranchResidentHandler : IExposable, IThingHolder, IPawnRetentionHol
         Scribe_Collections.Look(ref residentRecords, nameof(residentRecords), LookMode.Def, LookMode.Deep);
     }
 
-    internal void PostBranchGenerated() { }
+    internal static void PostBranchGenerated() { }
 
     public void DrawDevWindow(Listing_Standard listing_Rect)
     {

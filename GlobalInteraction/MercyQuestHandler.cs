@@ -66,7 +66,7 @@ public class MercyQuestHandler : IExposable
         }
     }
 
-    public void Notify_MercyQuestSucceed(Quest quest, MercyQuestDef mercyQuestDef)
+    public static void Notify_MercyQuestSucceed(Quest quest, MercyQuestDef mercyQuestDef)
     {
         if (quest is null)
             return;
@@ -211,7 +211,9 @@ public class MercyQuestHandler : IExposable
 
         if (RatkinOrderSettings.EnableAIContent)
         {
-            AIInteractionUtility.ReplaceMercyQuestTalkText(quest, mercyQuestDef);
+            AIRequestManager.Start(
+                requestName: nameof(AIInteractionUtility.ReplaceMercyQuestTalkText),
+                requestBody: cancellationToken => AIInteractionUtility.ReplaceMercyQuestTalkText(quest, mercyQuestDef, cancellationToken));
         }
     }
 
@@ -222,7 +224,7 @@ public class MercyQuestHandler : IExposable
 
         if (ResidentRoleManager.Instance.TryGetKnightOfRole(OARO_ModDefOf.OARO_Orderly, out ResidentKnight record))
         {
-            letterChance += (OARO_ModDefOf.OARO_Orderly.RoleWorker as ResidentKnightRoleWorker_Orderly).ExtraMercyQuestLetterChance(record.Pawn);
+            letterChance += ResidentKnightRoleWorker_Orderly.ExtraMercyQuestLetterChance(record.Pawn);
         }
 
         if (!Rand.Chance(letterChance))
@@ -234,7 +236,9 @@ public class MercyQuestHandler : IExposable
 
         if (RatkinOrderSettings.EnableAIContent)
         {
-            AIInteractionUtility.SendMercyQuestAdmireLetter(branch, quest, mercyQuestDef);
+            AIRequestManager.Start(
+                requestName: nameof(AIInteractionUtility.SendMercyQuestAdmireLetter),
+                requestBody: cancellationToken => AIInteractionUtility.SendMercyQuestAdmireLetter(branch, quest, mercyQuestDef, cancellationToken));
         }
         else
         {
@@ -270,7 +274,7 @@ public class MercyQuestHandler : IExposable
         float chance = mercyQuestBaseChance;
         if (ResidentRoleManager.Instance.TryGetKnightOfRole(OARO_ModDefOf.OARO_Orderly, out ResidentKnight record))
         {
-            chance *= (OARO_ModDefOf.OARO_Orderly.RoleWorker as ResidentKnightRoleWorker_Orderly)?.MercyQuestChaceFactor(record.Pawn) ?? 1f;
+            chance *= ResidentKnightRoleWorker_Orderly.MercyQuestChaceFactor(record.Pawn);
         }
         return chance;
     }

@@ -26,7 +26,9 @@ internal static class IncidentWorker_TryExecute_Patch
             return;
 
         Branch targetBranch = allAvailableBranches.RandomElement();
-        AIInteractionUtility.SendIncidentConcernLetter(targetBranch, ___def, parms);
+        AIRequestManager.Start(
+            requestName: nameof(AIInteractionUtility.SendIncidentConcernLetter),
+            requestBody: cancellationToken => AIInteractionUtility.SendIncidentConcernLetter(targetBranch, ___def, parms, cancellationToken));
     }
 
     private static bool IncidentValidator(IncidentDef def)

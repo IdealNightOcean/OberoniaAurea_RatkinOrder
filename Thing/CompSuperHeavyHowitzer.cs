@@ -1,5 +1,5 @@
-﻿using OberoniaAurea_Frame;
-using OberoniaAurea_Frame.DataLibrary;
+﻿using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.Utility;
 using RimWorld;
 using System.Collections.Generic;
 using System.Text;
@@ -116,7 +116,7 @@ public sealed class CompSuperHeavyHowitzer : ThingComp
         selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
     }
 
-    private Thing FindClosestComponent(Pawn pawn)
+    private static Thing FindClosestComponent(Pawn pawn)
     {
         return GenClosest.ClosestThingReachable(pawn.Position, pawn.Map, ThingRequest.ForDef(ThingDefOf.ComponentIndustrial), PathEndMode.InteractionCell, TraverseParms.For(pawn, pawn.NormalMaxDanger()), 9999f, t => !t.IsForbidden(pawn) && pawn.CanReserve(t));
     }

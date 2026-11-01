@@ -45,7 +45,7 @@ public class QuestPart_MercyQuestWatcher : QuestPart
         base.Notify_PreCleanup();
         if (quest.State == QuestState.EndedSuccess)
         {
-            MercyQuestHandler.Instance.Notify_MercyQuestSucceed(quest, MercyQuestDef);
+            MercyQuestHandler.Notify_MercyQuestSucceed(quest, MercyQuestDef);
         }
     }
 

@@ -24,7 +24,7 @@ public class Thought_VisitingKnight : Thought_Memory
     {
         if (ResidentRoleManager.Instance.TryGetKnightOfRole(OARO_ModDefOf.OARO_Clerk, out ResidentKnight record))
         {
-            return (OARO_ModDefOf.OARO_Clerk.RoleWorker as ResidentKnightRoleWorker_Clerk)?.KnightMoodOffset(record.Pawn) ?? 0;
+            return ResidentKnightRoleWorker_Clerk.KnightMoodOffset(record.Pawn);
         }
         return 0;
     }

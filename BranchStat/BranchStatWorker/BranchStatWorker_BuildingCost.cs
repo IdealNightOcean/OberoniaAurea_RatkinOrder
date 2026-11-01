@@ -1,6 +1,6 @@
 ﻿using OberoniaAurea.RatkinOrder.Utility;
-using OberoniaAurea_Frame;
 using OberoniaAurea_Frame.DataLibrary;
+using OberoniaAurea_Frame.Utility;
 using System.Text;
 using Verse;
 

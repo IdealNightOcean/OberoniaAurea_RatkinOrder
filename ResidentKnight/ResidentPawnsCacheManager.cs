@@ -85,7 +85,7 @@ public class ResidentPawnsCacheManager
         KnightsApproachingResignation.MarkDirty();
     }
 
-    public void OnPawnsChanged() { }
+    public static void OnPawnsChanged() { }
 
     private void RefreshChivalriesCache()
     {

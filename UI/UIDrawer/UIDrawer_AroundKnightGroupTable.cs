@@ -26,21 +26,21 @@ public class UIDrawer_AroundKnightGroupTable : UIDrawerBase
         Rect boxRect = new(position, DrawSize);
 
         float headerHeight = Mathf.Max(boxRect.height * 0.075f, 30f);
-        Rect headerRect = new(boxRect.x, boxRect.y, boxRect.width - 20f, headerHeight);
+        Rect headerRect = new(boxRect.x, boxRect.yMin, boxRect.width - 20f, headerHeight);
         Rect tailRect = new(boxRect.x, boxRect.yMax - headerHeight, boxRect.width - 20f, headerHeight);
         Rect bodyRect = new(boxRect.x, headerRect.yMax, boxRect.width, boxRect.height - headerHeight * 2f);
 
         this.TextStyle = new(font: GameFont.Medium, anchor: TextAnchor.MiddleCenter);
-        Rect headingRect = new(boxRect.x, boxRect.y, headerRect.width * 0.45f, headerRect.height);
+        Rect headingRect = new(boxRect.x, boxRect.yMin, headerRect.width * 0.45f, headerRect.height);
         OAFrame_Widgets.DrawLabel(headingRect, "OARO_StationWin_GroupInfo".Translate(), TextStyle);
 
-        headingRect = new(headingRect.xMax, boxRect.y, headerRect.width * 0.15f, headerRect.height);
+        headingRect = new(headingRect.xMax, boxRect.yMin, headerRect.width * 0.15f, headerRect.height);
         OAFrame_Widgets.DrawLabel(headingRect, "OARO_StationWin_BusyLevel".Translate(), TextStyle);
 
-        headingRect = new(headingRect.xMax, boxRect.y, headerRect.width * 0.2f, headerRect.height);
+        headingRect = new(headingRect.xMax, boxRect.yMin, headerRect.width * 0.2f, headerRect.height);
         OAFrame_Widgets.DrawLabel(headingRect, "OARO_StationWin_Route".Translate(), TextStyle);
 
-        headingRect = new(headingRect.xMax, boxRect.y, headerRect.width * 0.2f, headerRect.height);
+        headingRect = new(headingRect.xMax, boxRect.yMin, headerRect.width * 0.2f, headerRect.height);
         OAFrame_Widgets.DrawLabel(headingRect, "OARO_SuccessRate".Translate(), TextStyle);
 
         BodyDrawer.SetDrawSize(bodyRect.size);

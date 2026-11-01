@@ -28,7 +28,7 @@ public class ReformationManager(RatkinOrder ratkinOrder) : IExposable
     private HashSet<OrderReformationDef> reformations = [];
     public int ReformationsCount => reformations.Count;
 
-    public void PostOrderGenerated() { }
+    public static void PostOrderGenerated() { }
 
     public void ExposeData()
     {

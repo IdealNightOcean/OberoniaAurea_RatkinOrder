@@ -24,7 +24,7 @@ public class AcceptedBranchDemand : IExposable
         this.isCritical = isCritical;
     }
 
-    public void Notify_DemandQuestPreCleanup(Quest quest)
+    public static void Notify_DemandQuestPreCleanup(Quest quest)
     {
 
     }

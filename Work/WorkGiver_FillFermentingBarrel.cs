@@ -57,7 +57,7 @@ public class WorkGiver_FillFermentingBarrel : WorkGiver_ThingDefScanner
         return JobMaker.MakeJob(WorkThingDefRequest.jobDef, t, thing);
     }
 
-    private Thing FindRawMaterial(Pawn pawn, Building_OrderFermentingBarrel barrel)
+    private static Thing FindRawMaterial(Pawn pawn, Building_OrderFermentingBarrel barrel)
     {
         return GenClosest.ClosestThingReachable(pawn.Position, pawn.Map, ThingRequest.ForDef(barrel.ModEx_FermentingBarrel.rawMaterial), PathEndMode.ClosestTouch, TraverseParms.For(pawn), 9999f, x => !x.IsForbidden(pawn) && pawn.CanReserve(x));
     }
