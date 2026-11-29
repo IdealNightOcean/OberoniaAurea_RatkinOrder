@@ -86,8 +86,7 @@ internal sealed class QuestPart_LordJob_TaxCollector : QuestPart_LordJob_CommomT
             slate.Set("collector", talkWith);
 
 
-            OberoniaAurea_Frame.Utility.OAFrame_QuestUtility.TryGenerateQuestAndMakeAvailable(out _, OARO_QuestScriptDefOf.OARO_Mercy_TaxCollectorTreat, slate, forced: true);
-            return true;
+            return OberoniaAurea_Frame.Utility.OAFrame_QuestUtility.TryGenerateQuestAndMakeAvailable(out _, OARO_QuestScriptDefOf.OARO_Mercy_TaxCollectorTreat, slate, forced: true);
         }
         catch (System.Exception ex)
         {

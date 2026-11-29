@@ -126,14 +126,10 @@ public class QuestPart_GiveBranchMedal_CriticalDemand : QuestPart
     public override void Notify_QuestSignalReceived(Signal signal)
     {
         if (!Branch.IsValid() || signal.tag != InSignalTrigger)
-        {
             return;
-        }
 
         if (!quest.TryGetCliquesManager(addPartIfMiss: false, out QuestPart_CliquesManager cliquesManager))
-        {
             return;
-        }
 
         StringBuilder medalRewardSB = new("OARO_CriticalDemand_CliqueBranchMedalGainText".Translate(
             Branch.RatkinOrder.NameColored.Named(OARO_KeyLibrary_FormatArgName.OrderName),
@@ -149,44 +145,28 @@ public class QuestPart_GiveBranchMedal_CriticalDemand : QuestPart
         foreach (QuestClique clique in cliquesManager.AllCliques)
         {
             if (!clique.IsBranchClique)
-            {
                 continue;
-            }
 
             Branch branch = clique.RelatedBranch;
             BranchMedalHandler medalHandler = branch.MedalHandler;
 
-            KnightChivalryDef medalChivalry;
-            int gainMedalCount;
-
             if (clique.FocusedTaskChivalry?.medal is not null)
             {
-                gainMedalCount = 1;
+                int gainMedalCount = 1;
                 medalHandler.AdjustMedal(clique.FocusedTaskChivalry, gainMedalCount);
                 gainMedals[clique.FocusedTaskChivalry] = gainMedals.TryGetValue(clique.FocusedTaskChivalry, fallback: 0) + gainMedalCount;
             }
 
-            if (!PotentialMedalDefs.NullOrEmpty())
+            (int typeCount, int awardUnits) = GetMedalReward(totalPotency, isRequestingBranch: branch == Branch);
+            if (typeCount > 0)
             {
-                if (branch == Branch)
+                int unitsPerType = awardUnits / typeCount;
+                int remainder = awardUnits % typeCount;
+                foreach (KnightChivalryDef medalChivalry in PotentialMedalDefs.TakeRandomDistinct(typeCount))
                 {
-                    gainMedalCount = Mathf.CeilToInt(totalPotency / 0.5f);
-                    if (gainMedalCount > 0)
-                    {
-                        medalChivalry = PotentialMedalDefs.RandomElement();
-                        medalHandler.AdjustMedal(medalChivalry, gainMedalCount);
-                        gainMedals[medalChivalry] = gainMedals.TryGetValue(medalChivalry, fallback: 0) + gainMedalCount;
-                    }
-                }
-                else
-                {
-                    gainMedalCount = Mathf.CeilToInt(totalPotency / 1f);
-                    if (gainMedalCount > 0)
-                    {
-                        medalChivalry = PotentialMedalDefs.RandomElement();
-                        medalHandler.AdjustMedal(medalChivalry, gainMedalCount);
-                        gainMedals[medalChivalry] = gainMedals.TryGetValue(medalChivalry, fallback: 0) + gainMedalCount;
-                    }
+                    int gainMedalCount = (unitsPerType + (remainder-- > 0 ? 1 : 0)) * Count;
+                    medalHandler.AdjustMedal(medalChivalry, gainMedalCount);
+                    gainMedals[medalChivalry] = gainMedals.TryGetValue(medalChivalry, fallback: 0) + gainMedalCount;
                 }
             }
 
@@ -209,5 +189,19 @@ public class QuestPart_GiveBranchMedal_CriticalDemand : QuestPart
             relatedBranch: Branch,
             sender: Branch.NameColored,
             relatedLetterType: OrderLetter.RelatedLetterType.Positive);
+    }
+
+    private (int TypeCount, int AwardUnits) GetMedalReward(float totalPotency, bool isRequestingBranch)
+    {
+        int typeCount = BaseRewardMedalTypeCount;
+        if (totalPotency * 100f >= ExtraMedalPotencyBoundary)
+        {
+            typeCount += ExtraRewardMedalTypeCount;
+        }
+
+        typeCount = Mathf.Clamp(typeCount, 0, PotentialMedalDefs?.Count ?? 0);
+        float potencyPerUnit = isRequestingBranch ? 0.5f : 1f;
+        int awardUnits = Mathf.Max(typeCount, Mathf.CeilToInt(totalPotency / potencyPerUnit));
+        return (typeCount, awardUnits);
     }
 }

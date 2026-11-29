@@ -143,7 +143,7 @@ public class QuestPart_AvaerageMood : QuestPartActivable
     {
         base.QuestPartTick();
 
-        if (--ticksToNextCheck >= 0)
+        if (--ticksToNextCheck <= 0)
         {
             ticksToNextCheck = CheckInterval;
             while (movingAverage.Count >= SampleSize)

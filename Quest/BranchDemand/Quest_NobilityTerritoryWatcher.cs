@@ -70,7 +70,7 @@ internal sealed class QuestNode_NobilityTerritoryWatcher : QuestNode
                 allTypes.Remove(NobilityType.Kindness);
                 selCount--;
             }
-            if (questPart_EffectTags.HasTag("AKindnessLord"))
+            if (questPart_EffectTags.HasTag("ATyrannicalLord"))
             {
                 alternatives.Push((NobilityType.Tyrannical, true));
                 allTypes.Remove(NobilityType.Tyrannical);

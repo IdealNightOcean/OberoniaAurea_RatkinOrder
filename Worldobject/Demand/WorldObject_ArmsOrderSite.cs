@@ -46,7 +46,7 @@ public sealed class WorldObject_ArmsOrderSite : WorldObject_InteractiveBase, ITh
                 action = delegate { FulfillRequest(caravan); }
             };
 
-            if (!CaravanInventoryUtility.HasThings(caravan, requestDef, requestCount))
+            if (!CaravanInventoryUtility.HasThings(caravan, requestDef, requestCountLeft))
             {
                 command_Fulfillment.Disable();
             }
@@ -70,58 +70,35 @@ public sealed class WorldObject_ArmsOrderSite : WorldObject_InteractiveBase, ITh
 
     public void FulfillRequest(Caravan caravan)
     {
-        List<Thing> bannerRifles = CaravanInventoryUtility.AllInventoryItems(caravan).Where(t => t.def == requestDef).ToList();
-        if (bannerRifles.NullOrEmpty())
+        if (caravan is null || !IsRequestActive)
         {
             return;
         }
 
-        bool hasCompQuality = bannerRifles[0].TryGetComp<CompQuality>() is not null;
-
-        int takeCount;
-        List<Thing> takeThings = [];
-        Thing takeThing = null;
-        bannerRifles.SortBy(t => -GetQualityIndex(t));
-
-        for (int i = 0; i < bannerRifles.Count; i++)
+        List<Thing> weapons = CaravanInventoryUtility.AllInventoryItems(caravan)
+                                                     .Where(thing => thing.def == requestDef)
+                                                     .OrderByDescending(GetQuality)
+                                                     .ToList();
+        if (weapons.Sum(thing => thing.stackCount) < requestCountLeft)
         {
-            takeThing = bannerRifles[i];
-            takeCount = Mathf.Min(requestCountLeft, takeThing.stackCount);
-            takeThings.Add(takeThing.holdingOwner.Take(takeThing, takeCount));
+            return;
+        }
+
+        QualityCategory lowestDeliveredQuality = QualityCategory.Legendary;
+        foreach (Thing weapon in weapons)
+        {
+            int takeCount = Mathf.Min(requestCountLeft, weapon.stackCount);
+            lowestDeliveredQuality = GetQuality(weapon);
+            weapon.holdingOwner.Take(weapon, takeCount).Destroy();
+            requestCountLeft -= takeCount;
+
             if (requestCountLeft <= 0)
-            {
                 break;
-            }
         }
 
-        bool perfectFulfill = takeThing is not null && GetQualityIndex(takeThing) >= (int)QualityCategory.Good;
+        string outcome = lowestDeliveredQuality >= QualityCategory.Good ? "PerfectRequestFulfilled" : "RequestFulfilled";
+        QuestUtility.SendQuestTargetSignals(questTags, outcome, this.Named(KeyLibrary_FormatArgName.SUBJECT), caravan.Named(KeyLibrary_FormatArgName.CARAVAN));
 
-        foreach (Thing t in takeThings)
-        {
-            t.Destroy();
-        }
-
-        if (perfectFulfill)
-        {
-            QuestUtility.SendQuestTargetSignals(questTags, "PerfectRequestFulfilled", this.Named(KeyLibrary_FormatArgName.SUBJECT), caravan.Named("CARAVAN"));
-        }
-        else
-        {
-            QuestUtility.SendQuestTargetSignals(questTags, "RequestFulfilled", this.Named(KeyLibrary_FormatArgName.SUBJECT), caravan.Named("CARAVAN"));
-        }
-
-
-        int GetQualityIndex(Thing t)
-        {
-            if (hasCompQuality)
-            {
-                t.TryGetQuality(out QualityCategory quality);
-                return (int)quality;
-            }
-            else
-            {
-                return 0;
-            }
-        }
+        static QualityCategory GetQuality(Thing weapon) => weapon.TryGetQuality(out QualityCategory quality) ? quality : QualityCategory.Awful;
     }
 }

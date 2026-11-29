@@ -66,13 +66,14 @@ public class MercyQuestHandler : IExposable
         }
     }
 
-    public static void Notify_MercyQuestSucceed(Quest quest, MercyQuestDef mercyQuestDef)
+    public void Notify_MercyQuestSucceed(Quest quest, MercyQuestDef mercyQuestDef)
     {
         if (quest is null)
             return;
 
         ResidentPawnsManager.Instance.AllKnightsGainMeditation(200f, directly: false);
         KnightsVirtuesReward(quest);
+        OnPostMercyQuestSucceed(quest, mercyQuestDef);
         ThanksLetter(quest, mercyQuestDef);
     }
 
@@ -85,7 +86,7 @@ public class MercyQuestHandler : IExposable
     }
 
     /// <summary>
-    /// 触发 OnPostMercyQuestSucceed 事件，仅供交互 Worker 调用
+    /// 通知订阅者善行任务已成功完成。
     /// </summary>
     private void OnPostMercyQuestSucceed(Quest quest, MercyQuestDef mercyQuestDef)
     {
@@ -263,6 +264,8 @@ public class MercyQuestHandler : IExposable
     {
         ResidentKnight targetKnight = ResidentPawnsManager.Instance.ResidentKnights.Where(r => r.VirtueHandler.HasUpgradableVirtue)
                                                                                    .RandomElementWithFallback(null);
+        if (targetKnight is null)
+            return;
 
         KnightVirtueDef targetVirtue = KnightVirtueUtility.GetRandomUpgradableVirtue(targetKnight);
         string reason = "OARO_VirtueUpgradeReason_MercyQuestCompleted".Translate(quest.name.Named(KeyLibrary_FormatArgName.QuestName));

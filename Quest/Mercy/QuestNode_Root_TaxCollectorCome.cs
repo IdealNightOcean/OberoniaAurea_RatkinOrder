@@ -131,7 +131,7 @@ internal sealed class QuestNode_Root_TaxCollectorCome : QuestNode
                     debugLabel: "征收官离开");
 
         string inSignalMakeLeave = QuestGenUtility.HardcodedSignalWithQuestID("Pawns_MakeLeave");
-        quest.AnySignal(inSignals: [inSignalLeave, inSignalReject, outSignalExpired, inSignalRemovePawn], outSignals: [inSignalMakeLeave]);
+        quest.AnySignal(inSignals: [inSignalLeave, inSignalReject, outSignalExpired, inSignalRemovePawn, outSignalTreatFail], outSignals: [inSignalMakeLeave]);
         quest.Leave(pawns: pawns, inSignal: inSignalMakeLeave, leaveOnCleanup: false, inSignalRemovePawn: inSignalRemovePawn);
 
         quest.Alert(label: "OARO_TaxCollector_Alert".Translate(),

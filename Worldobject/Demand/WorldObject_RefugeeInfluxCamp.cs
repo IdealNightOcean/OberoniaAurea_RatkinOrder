@@ -501,12 +501,13 @@ public class WorldObject_RefugeeInfluxCamp : WorldObject_CriticalBranchDemand
 
     private void ExileRefugees()
     {
+        const int expelledCount = 100;
         cooldownManager.RegisterRecord("ForceDist", cdTicks: 5 * 60000, removeWhenExpired: true);
         forceDist = true;
         AdjuestRefugeeWillingness(-0.25f);
-        AdjustPopulation(-100);
+        AdjustPopulation(expelledCount);
 
-        Find.WindowStack.Add(OberoniaAurea_Frame.Utility.OAFrame_DiaUtility.DefaultConfirmDiaNodeTree("OARO_RefugeeInflux_ExileResult".Translate(100, 0.25f.ToStringPercent("0.##"))));
+        Find.WindowStack.Add(OberoniaAurea_Frame.Utility.OAFrame_DiaUtility.DefaultConfirmDiaNodeTree("OARO_RefugeeInflux_ExileResult".Translate(expelledCount, 0.25f.ToStringPercent("0.##"))));
     }
 
     private void MilitaryControl()

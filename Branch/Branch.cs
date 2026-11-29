@@ -456,7 +456,7 @@ public class Branch : IExposable, ILoadReferenceable
 
     private void TickDay()
     {
-        if (friendlyDaysLeft > 0 && (friendlyDaysLeft--) <= 0)
+        if (friendlyDaysLeft > 0 && (friendlyDaysLeft--) == 0)
         {
             SetFriendly(false);
         }

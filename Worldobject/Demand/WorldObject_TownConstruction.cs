@@ -598,7 +598,8 @@ public sealed class WorldObject_TownConstruction : WorldObject_CriticalBranchDem
     public override void Destroy()
     {
         innerTrader?.Destroy();
-        QuestUtility.SendQuestTargetSignals(questTags, "PopulationSettled", this.Named(KeyLibrary_FormatArgName.SUBJECT), population.Named("POPULATION"));
+        int settledPopulation = Mathf.RoundToInt(population);
+        QuestUtility.SendQuestTargetSignals(questTags, "PopulationSettled", this.Named(KeyLibrary_FormatArgName.SUBJECT), settledPopulation.Named("POPULATION"));
         base.Destroy();
     }
 }

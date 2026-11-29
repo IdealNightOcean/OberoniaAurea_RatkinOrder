@@ -15,7 +15,7 @@ internal class ChoiceLetter_InDistressKnightStart : ChoiceLetter_RatkinOrder
     {
         base.ExposeData();
         Scribe_Values.Look(ref OutSignalAccepted, nameof(OutSignalAccepted));
-        Scribe_Values.Look(ref OutSignalAccepted, nameof(OutSignalAccepted));
+        Scribe_Values.Look(ref OutSignalRejected, nameof(OutSignalRejected));
     }
 
     public override IEnumerable<DiaOption> Choices
